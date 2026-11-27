@@ -74,9 +74,17 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2e081a]/35 to-transparent" />
 
       {/* Copy, overlaid on the left like GrabnGear's. */}
+      {/* PERF: the pills/cards below used to have backdrop-blur, but a blur
+          over a PLAYING video forces a low-end phone GPU to re-sample the
+          video backdrop every frame for each blurred element — that is the
+          main cause of the lag on budget phones. The blur is replaced by a
+          slightly more opaque translucent fill (bg-white/15), which keeps
+          the same frosted-glass look without the per-frame cost. No
+          animation is removed: the fade-up entrance, the video and the
+          marquee all keep running exactly as before. */}
       <div className="relative mx-auto flex h-full max-w-7xl items-center px-5 md:px-8">
         <div className="max-w-xl py-4">
-          <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+          <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
             <Leaf className="h-3.5 w-3.5" /> Herbal intimate care
           </div>
           <h1 className="animate-fade-up mt-5 text-[2rem] font-light leading-[1.05] text-white [animation-delay:120ms] sm:text-5xl lg:text-6xl">
@@ -111,7 +119,7 @@ export function Hero() {
               variant="line"
               size="xl"
               asChild
-              className="h-11 border-white/30 bg-white/10 px-5 text-sm text-white backdrop-blur hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:px-8 sm:text-base"
+              className="h-11 border-white/30 bg-white/15 px-5 text-sm text-white hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:px-8 sm:text-base"
             >
               <a href="#how-to-use">How it works</a>
             </Button>
@@ -124,7 +132,7 @@ export function Hero() {
             ].map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex flex-col items-start gap-1.5 rounded-2xl border border-white/20 bg-white/10 p-2.5 backdrop-blur sm:p-3"
+                className="flex flex-col items-start gap-1.5 rounded-2xl border border-white/20 bg-white/15 p-2.5 sm:p-3"
               >
                 <Icon className="h-4 w-4 text-[#f7e3b5]" />
                 <span className="text-[11px] font-medium leading-tight text-white sm:text-xs">
