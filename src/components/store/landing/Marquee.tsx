@@ -14,15 +14,21 @@ const ITEMS = [
 export function Marquee() {
   const row = [...ITEMS, ...ITEMS];
   return (
-    <div className="overflow-hidden border-y border-border/60 bg-card py-5" aria-hidden="true">
-      <div className="animate-marquee flex w-max gap-10">
+    // Bold brand strip directly under the hero, flush against it — same
+    // shape as GrabnGear's marquee (solid brand colour, py-3, uppercase
+    // tracking-widest, ✦ separators, items duplicated for a seamless loop),
+    // in RoseCare's wine gradient instead of GrabnGear's blue.
+    // The 16s roll is set inline: the global --animate-marquee token stays
+    // at 38s because the product page's trust strip uses it too.
+    <div className="overflow-hidden bg-brand py-3 text-primary-foreground" aria-hidden="true">
+      <div
+        className="animate-marquee flex w-max gap-8 whitespace-nowrap text-sm font-medium uppercase tracking-widest"
+        style={{ animationDuration: "16s" }}
+      >
         {row.map((t, i) => (
-          <span
-            key={i}
-            className="flex items-center gap-10 font-display text-2xl italic text-foreground/70"
-          >
+          <span key={i} className="flex items-center gap-8">
             {t}
-            <span className="h-1.5 w-1.5 rounded-full bg-primary-glow" />
+            <span className="text-primary-foreground/40">✦</span>
           </span>
         ))}
       </div>
