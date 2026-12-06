@@ -12,7 +12,7 @@ const POINTS = [
 
 export function Formula() {
   return (
-    <section className="bg-blush px-5 py-20 md:px-8 md:py-28">
+    <section className="bg-blush px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 md:gap-20">
         <Reveal className="relative">
           <div className="overflow-hidden rounded-[2.5rem] shadow-soft">
@@ -38,7 +38,7 @@ export function Formula() {
               >
                 <div>
                   <p className="font-display text-2xl leading-none">{c.k}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-gold">{c.v}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#f7e3b5]">{c.v}</p>
                 </div>
               </div>
             ))}

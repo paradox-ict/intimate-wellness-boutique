@@ -34,7 +34,7 @@ export const BENEFITS = [
 
 export function Benefits() {
   return (
-    <section id="benefits" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+    <section id="benefits" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="Seven benefits, one gel"

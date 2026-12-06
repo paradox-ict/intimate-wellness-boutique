@@ -36,8 +36,8 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-all duration-500",
-        scrolled ? "border-b border-border/60 bg-background/80 backdrop-blur-xl" : "bg-transparent",
+        "sticky top-0 z-40 bg-background transition-all duration-500",
+        scrolled ? "border-b border-border/60" : "border-b border-transparent",
       )}
     >
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:gap-4 sm:px-5 lg:h-20 lg:grid-cols-[auto_1fr_auto] lg:px-8">
@@ -58,7 +58,8 @@ export function SiteHeader() {
           <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-foreground/10 lg:block" />
           <Link
             to="/track"
-            className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#cf2568] to-[#a3124a] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(194,24,91,0.55)] transition-all hover:shadow-[0_10px_24px_-6px_rgba(194,24,91,0.65)] hover:brightness-110 active:scale-[0.98] sm:inline-flex"
+            preload="render"
+            className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-glow transition-all hover:shadow-soft hover:brightness-110 active:scale-[0.98] sm:inline-flex"
           >
             <PackageSearch className="h-4 w-4 shrink-0" />
             Track order
@@ -67,7 +68,8 @@ export function SiteHeader() {
               Icon-only on the narrowest phones so the logo always fits. */}
           <Link
             to="/track"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 bg-card/70 px-3 py-2 text-xs font-semibold backdrop-blur transition-colors hover:border-primary/40 hover:text-primary max-[379px]:px-2.5 sm:hidden"
+            preload="render"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 bg-card px-3 py-2 text-xs font-semibold transition-colors hover:border-primary/40 hover:text-primary max-[379px]:px-2.5 sm:hidden"
             aria-label="Track order"
           >
             <PackageSearch className="h-4 w-4 shrink-0" />
@@ -76,7 +78,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-foreground/10 bg-card/70 backdrop-blur transition-all hover:border-primary/40 hover:text-primary sm:h-11 sm:w-11"
+            className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-foreground/10 bg-card transition-all hover:border-primary/40 hover:text-primary sm:h-11 sm:w-11"
             aria-label={`Open bag${count ? `, ${count} item` : ""}`}
           >
             <ShoppingBag className="h-5 w-5" />
@@ -104,7 +106,7 @@ export function SiteHeader() {
       </div>
       <div
         className={cn(
-          "grid overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl transition-all duration-500 lg:hidden",
+          "grid overflow-hidden border-border/60 bg-background transition-all duration-500 lg:hidden",
           mobileOpen ? "grid-rows-[1fr] border-b" : "grid-rows-[0fr]",
         )}
       >
@@ -122,6 +124,7 @@ export function SiteHeader() {
             ))}
             <Link
               to="/track"
+              preload="render"
               onClick={() => setMobileOpen(false)}
               className="rounded-xl px-3 py-3 font-display text-xl"
             >

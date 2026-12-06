@@ -29,7 +29,7 @@ export function SiteFooter() {
             </div>
           </div>
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#f7e3b5]">
               Shop
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-ink-foreground/75">
@@ -61,12 +61,12 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#f7e3b5]">
               Orders
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-ink-foreground/75">
               <li>
-                <Link to="/track" className="hover:text-ink-foreground">
+                <Link to="/track" preload="render" className="hover:text-ink-foreground">
                   Track your order
                 </Link>
               </li>

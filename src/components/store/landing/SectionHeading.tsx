@@ -19,7 +19,7 @@ export function SectionHeading({
       <p
         className={cn(
           "text-xs font-semibold uppercase tracking-[0.22em]",
-          invert ? "text-gold" : "text-primary",
+          invert ? "text-[#f7e3b5]" : "text-primary",
         )}
       >
         {eyebrow}

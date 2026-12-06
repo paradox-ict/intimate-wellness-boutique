@@ -16,7 +16,7 @@ function Stars({ rating }: { rating: number }) {
         <Star
           key={i}
           className={
-            i < rating ? "h-4 w-4 fill-gold text-gold" : "h-4 w-4 fill-border text-border"
+            i < rating ? "h-4 w-4 fill-primary text-primary" : "h-4 w-4 fill-border text-border"
           }
         />
       ))}
@@ -26,7 +26,7 @@ function Stars({ rating }: { rating: number }) {
 
 export function Reviews() {
   return (
-    <section id="reviews" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+    <section id="reviews" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="What women say"
@@ -65,7 +65,7 @@ export function Reviews() {
               </figure>
             </Reveal>
           ))}
-          <Reveal delay={140}>
+          <Reveal delay={140} className="sm:col-span-2 lg:col-span-1">
             <div className="flex h-full flex-col justify-between gap-6 rounded-3xl bg-brand p-6 text-primary-foreground shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-soft">
               <div>
                 <h3 className="font-display text-2xl leading-snug sm:text-3xl">

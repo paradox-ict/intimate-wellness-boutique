@@ -46,7 +46,7 @@ export const REVIEWS: StoreReview[] = [
     city: "Faisalabad",
     rating: 5,
     datePublished: "2026-10-24",
-    text: "I messaged them on WhatsApp before ordering because I had questions, they replied in like ten minutes and explained everything properly. The gel itself is smooth and gentle, I use it at night and it feels comfortable. Will order again when this tube finishes.",
+    text: "I messaged them on WhatsApp before ordering because I had questions, they replied in like ten minutes and explained everything properly. The gel itself is smooth and gentle, I use it at night and it feels comfortable. Will order again when this pack finishes.",
   },
   {
     name: "Sana R.",
@@ -60,7 +60,7 @@ export const REVIEWS: StoreReview[] = [
     city: "Karachi",
     rating: 5,
     datePublished: "2026-10-12",
-    text: "Second time ordering. First tube lasted me almost two months because a little goes a long way. Delivery is always discreet, the box looks like any other parcel. That matters a lot for something like this.",
+    text: "Second time ordering. First pack lasted me almost two months because a little goes a long way. Delivery is always discreet, the box looks like any other parcel. That matters a lot for something like this.",
   },
   {
     name: "Iqra B.",

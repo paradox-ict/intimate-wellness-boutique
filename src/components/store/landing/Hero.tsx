@@ -73,7 +73,10 @@ export function Hero() {
       <div className="absolute inset-0 bg-gradient-to-r from-[#2e081a]/85 via-[#2e081a]/45 to-[#2e081a]/10" />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2e081a]/35 to-transparent" />
 
-      {/* Copy, overlaid on the left like GrabnGear's. */}
+      {/* Copy, overlaid on the left like GrabnGear's. No entrance fade on
+          the copy: the staggered fade-up left the headline, CTAs and trust
+          badges invisible on first paint — everything renders immediately,
+          the video and marquee still animate. */}
       {/* PERF: the pills/cards below used to have backdrop-blur, but a blur
           over a PLAYING video forces a low-end phone GPU to re-sample the
           video backdrop every frame for each blurred element — that is the
@@ -84,21 +87,21 @@ export function Hero() {
           marquee all keep running exactly as before. */}
       <div className="relative mx-auto flex h-full max-w-7xl items-center px-5 md:px-8">
         <div className="max-w-xl py-4">
-          <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
             <Leaf className="h-3.5 w-3.5" /> Herbal intimate care
           </div>
-          <h1 className="animate-fade-up mt-5 text-[2rem] font-light leading-[1.05] text-white [animation-delay:120ms] sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 text-[2rem] font-light leading-[1.05] text-white sm:text-5xl lg:text-6xl">
             Calm care for
             <br />
             <em className="font-normal text-[#f7e3b5]">everyday confidence</em> —
             <br />
             quietly.
           </h1>
-          <p className="animate-fade-up mt-4 max-w-md text-[15px] leading-relaxed text-white/85 [animation-delay:240ms] sm:text-lg">
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/85 sm:text-lg">
             A gentle, herbal tightening gel in a single-use applicator. Cleanses, moisturises and
             restores comfort — delivered in a plain box no one will question.
           </p>
-          <div className="animate-fade-up mt-5 flex flex-wrap items-center gap-3 [animation-delay:360ms]">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             {/* Shop Now carries the starting price beside it (champagne, as
                 in the old video overlay) so the price stays visible. */}
             <Button
@@ -124,7 +127,7 @@ export function Hero() {
               <a href="#how-to-use">How it works</a>
             </Button>
           </div>
-          <div className="animate-fade-up mt-6 grid max-w-lg grid-cols-3 gap-2 [animation-delay:480ms] sm:gap-3">
+          <div className="mt-6 grid max-w-lg grid-cols-3 gap-2 sm:gap-3">
             {[
               { icon: Lock, label: "Discreet packaging" },
               { icon: Truck, label: "Cash on Delivery" },

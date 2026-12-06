@@ -27,7 +27,7 @@ const STEPS = [
 
 export function HowToUse() {
   return (
-    <section id="how-to-use" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+    <section id="how-to-use" className="scroll-mt-24 px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="How to use"

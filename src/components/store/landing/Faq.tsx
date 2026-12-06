@@ -52,18 +52,20 @@ export const FAQS = [
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-24 bg-blush px-5 py-20 md:px-8 md:py-28">
+    <section id="faq" className="scroll-mt-24 bg-blush px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr]">
-        <SectionHeading
-          align="left"
-          eyebrow="Questions"
-          title={
-            <>
-              Asked <em className="text-brand">quietly</em>, answered honestly
-            </>
-          }
-          intro="Anything else on your mind? Message us — a woman from our team will reply."
-        />
+        <div className="md:sticky md:top-28 md:self-start">
+          <SectionHeading
+            align="left"
+            eyebrow="Questions"
+            title={
+              <>
+                Asked <em className="text-brand">quietly</em>, answered honestly
+              </>
+            }
+            intro="Anything else on your mind? Message us — a woman from our team will reply."
+          />
+        </div>
         <Reveal>
           <Accordion type="single" collapsible className="space-y-3">
             {FAQS.map((f, i) => (

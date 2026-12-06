@@ -10,12 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trackOrder, type TrackedOrder } from "@/lib/store.functions";
+import { storefrontQuery } from "@/lib/storefront-query";
 import { resolveTrackStart } from "@/lib/track-start";
 import { autoCopyWithGestureRetry } from "@/lib/auto-copy";
 import { formatPkPhoneDisplay, normalizePkPhone } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/track")({
+  // Prefetch the storefront data like the other storefront routes, so the
+  // sticky buy bar never suspends here and the tracking form renders on
+  // first paint instead of flashing the previous page's shell.
+  loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQuery),
   validateSearch: z.object({
     order: z.string().max(20).optional(),
     // Email links use ?id= — accept it as an alias for ?order=.

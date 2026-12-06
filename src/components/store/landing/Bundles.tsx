@@ -26,7 +26,7 @@ export function Bundles() {
   };
 
   return (
-    <section id="bundles" className="scroll-mt-24 bg-blush px-5 py-20 md:px-8 md:py-28">
+    <section id="bundles" className="scroll-mt-24 bg-blush px-5 py-20 md:px-8 md:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Choose your pack"
@@ -130,7 +130,7 @@ export function Bundles() {
                     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
                       <Truck className="h-3 w-3" />{" "}
                       {b.free_delivery
-                        ? "Free delivery · Rs 400 advance comes off your pack price"
+                        ? "Free delivery · Rs 400 off pack price"
                         : "Delivery Rs 300 Easypaisa · Rs 400 COD advance"}
                     </span>
                   </div>

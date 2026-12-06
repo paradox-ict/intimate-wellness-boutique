@@ -34,7 +34,13 @@ export function Reveal({
       { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // Safety net (GrabnGear pattern): if the observer never fires, the
+    // section must not stay invisible — reveal it after 2.5s regardless.
+    const fallback = window.setTimeout(() => setVisible(true), 2500);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, []);
   return (
     <Tag
