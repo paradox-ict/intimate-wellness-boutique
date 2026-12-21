@@ -116,7 +116,7 @@ export const getStorefront = createServerFn({ method: "GET" }).handler(
         in_stock: stock > 0,
         low_stock: stock > 0 && stock <= (s?.low_stock_threshold ?? 20),
         stock_count: stock,
-        cod_delivery_fee: s?.cod_delivery_fee ?? 400,
+        cod_delivery_fee: s?.cod_delivery_fee ?? 200,
         easypaisa_delivery_fee: s?.easypaisa_delivery_fee ?? 300,
         easypaisa_account_name: s?.easypaisa_account_name ?? "",
         easypaisa_number: s?.easypaisa_number ?? "",
@@ -169,7 +169,7 @@ export const placeOrderSchema = z
   })
   .superRefine((v, ctx) => {
     // BOTH payment methods send money via Easypaisa up front — COD sends the
-    // Rs 400 confirmation advance, Easypaisa sends the full total — so both
+    // Rs 200 confirmation advance, Easypaisa sends the full total — so both
     // need a transaction ID or a receipt screenshot to prove it.
     if (!v.txnId && !v.proof) {
       ctx.addIssue({
@@ -177,7 +177,7 @@ export const placeOrderSchema = z
         path: ["txnId"],
         message:
           v.paymentMethod === "cod"
-            ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 400 advance"
+            ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 200 advance"
             : "Add your Easypaisa transaction ID or a receipt screenshot",
       });
     }
@@ -321,7 +321,7 @@ export const placeOrder = createServerFn({ method: "POST" })
           "@/lib/email/resend"
         );
         await sendOrderPlacedEmails({
-          order: orderRowToEmailData(full, settings?.cod_delivery_fee ?? 400),
+          order: orderRowToEmailData(full, settings?.cod_delivery_fee ?? 200),
           easypaisa: {
             accountName: settings?.easypaisa_account_name ?? "",
             accountNumber: settings?.easypaisa_number ?? "",
@@ -365,9 +365,9 @@ export type TrackedOrder = {
   delivery_fee: number;
   total: number;
   // Server-computed split, so the timeline never guesses: COD advance is
-  // always the COD fee (Rs 400) — on a free-delivery pack it comes off the
-  // pack price, so delivery_fee is 0 but the advance is still Rs 400 and
-  // the balance is total − 400. Easypaisa pays the full total up front.
+  // always the COD fee (Rs 200) — on a free-delivery pack it comes off the
+  // pack price, so delivery_fee is 0 but the advance is still Rs 200 and
+  // the balance is total − 200. Easypaisa pays the full total up front.
   advance_due: number;
   balance_due: number;
   city: string;
@@ -397,7 +397,7 @@ export const trackOrder = createServerFn({ method: "POST" })
       .select("cod_delivery_fee")
       .eq("id", 1)
       .maybeSingle();
-    const codFee = settings?.cod_delivery_fee ?? 400;
+    const codFee = settings?.cod_delivery_fee ?? 200;
     const advance_due = order.payment_method === "cod" ? codFee : order.total;
     const balance_due = order.payment_method === "cod" ? order.total - codFee : 0;
     const { data: events } = await supabaseAdmin
@@ -470,7 +470,7 @@ export const notifyOrderStatus = createServerFn({ method: "POST" })
     const { deriveStatusKind, orderRowToEmailData, sendStatusEmailForOrder } = await import(
       "@/lib/email/resend"
     );
-    const emailData = orderRowToEmailData(order, settings?.cod_delivery_fee ?? 400);
+    const emailData = orderRowToEmailData(order, settings?.cod_delivery_fee ?? 200);
     const kind = deriveStatusKind(emailData, data.prevStatus, data.prevPaymentStatus);
     if (!kind) return { ok: true as const, sent: false as const, kind: null };
     if (hitRateLimit(`notify-email:${emailData.email.toLowerCase()}`, 5, 60 * 60 * 1000)) {

@@ -104,7 +104,7 @@ function ProductPage() {
     "Discreet plain packaging",
     "Cash on Delivery",
     `Easypaisa to ${data.settings.easypaisa_number} — ${data.settings.easypaisa_account_name}`,
-    "Delivery Rs 300 (Easypaisa) · Rs 400 (COD)",
+    "Delivery Rs 300 (Easypaisa) · Rs 200 (COD)",
     ...(freePack ? [`Free delivery on ${freePack.name}`] : []),
     "CE · ISO 9001",
   ];
@@ -272,8 +272,8 @@ function ProductPage() {
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {b.free_delivery
-                              ? "Free delivery · Rs 400 advance comes off your pack price"
-                              : "Rs 400 advance via Easypaisa to confirm · pay the rest on delivery"}
+                              ? "Free delivery · Rs 200 advance comes off your pack price"
+                              : "Rs 200 advance via Easypaisa to confirm · pay the rest on delivery"}
                           </span>
                         </span>
                         <span className="shrink-0 text-right">

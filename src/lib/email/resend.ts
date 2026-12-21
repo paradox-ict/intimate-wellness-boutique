@@ -69,10 +69,10 @@ export type SendEmailResult = { ok: true; id?: string } | { ok: false; error: st
 export type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
 
 /** Map a database order row to the shape the email templates need.
- *  codAdvance is the COD fee from store_settings (Rs 400) — passed by the
- *  caller when it has the settings row; it defaults to 400 so a missing
+ *  codAdvance is the COD fee from store_settings (Rs 200) — passed by the
+ *  caller when it has the settings row; it defaults to 200 so a missing
  *  settings read can never zero out the advance in an email. */
-export function orderRowToEmailData(row: OrderRow, codAdvance = 400): OrderEmailData {
+export function orderRowToEmailData(row: OrderRow, codAdvance = 200): OrderEmailData {
   return {
     order_number: row.order_number,
     customer_name: row.customer_name,

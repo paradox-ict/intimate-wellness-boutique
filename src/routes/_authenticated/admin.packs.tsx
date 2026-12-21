@@ -267,7 +267,7 @@ function BundleEditor({ bundle, onSaved }: { bundle: Bundle; onSaved: () => void
           <span>
             <span className="block text-sm font-medium">Free delivery</span>
             <span className="block text-xs text-muted-foreground">
-              No delivery fee on this pack. The Rs 400 COD advance still applies — it comes
+              No delivery fee on this pack. The Rs 200 COD advance still applies — it comes
               off the pack price instead of being added.
             </span>
           </span>

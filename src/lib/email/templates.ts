@@ -21,9 +21,9 @@ export type OrderEmailData = {
   delivery_fee: number;
   total: number;
   payment_method: "cod" | "easypaisa";
-  // The Rs 400 COD confirmation advance (the COD delivery fee from
+  // The Rs 200 COD confirmation advance (the COD delivery fee from
   // settings). It is NOT the same as delivery_fee: on a free-delivery pack
-  // delivery_fee is 0, but the advance is still Rs 400 — deducted from the
+  // delivery_fee is 0, but the advance is still Rs 200 — deducted from the
   // pack price instead of added as a charge. Templates must use this for
   // the advance and (total − cod_advance) for the COD balance.
   cod_advance: number;
@@ -111,7 +111,7 @@ function itemsTable(o: OrderEmailData): string {
   const isCod = o.payment_method === "cod";
   // The delivery fee is 0 exactly when the pack ships free (place_order
   // charges 0 for free_delivery bundles). The COD advance is still
-  // Rs 400 — it just comes off the pack price instead of being added.
+  // Rs 200 — it just comes off the pack price instead of being added.
   const free = o.delivery_fee === 0;
   const deliveryCell = free
     ? `<span style="font-weight:700;color:#3d7a5c;">Free</span>`

@@ -161,13 +161,13 @@ function CheckoutPage() {
       e.email = "Enter a valid email address — we'll send your receipt and tracking updates there";
     if (form.city.trim().length < 2) e.city = "Please enter your city";
     if (form.address.trim().length < 8) e.address = "Please enter your full address";
-    // Both methods send money via Easypaisa up front — COD sends the Rs 400
+    // Both methods send money via Easypaisa up front — COD sends the Rs 200
     // confirmation advance, Easypaisa sends the full total — so both need a
     // transaction ID or a receipt screenshot.
     if (!txnId.trim() && !proof)
       e.payment =
         method === "cod"
-          ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 400 advance"
+          ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 200 advance"
           : "Add your transaction ID or upload the receipt screenshot";
     return e;
   };
@@ -488,7 +488,7 @@ function CheckoutPage() {
                   onClick={() => setMethod("cod")}
                   icon={<Banknote className="h-5 w-5" />}
                   title="Cash on Delivery"
-                  text="Rs 400 advance via Easypaisa, rest on delivery"
+                  text="Rs 200 advance via Easypaisa, rest on delivery"
                 />
                 <PayOption
                   active={method === "easypaisa"}
@@ -504,13 +504,13 @@ function CheckoutPage() {
               </div>
 
               {/* Why we ask for money up front — a real explanation card, not
-                  fine print. COD always needs a Rs 400 Easypaisa advance to
+                  fine print. COD always needs a Rs 200 Easypaisa advance to
                   confirm; on a free-delivery pack it comes off the pack
                   price, on other packs it IS the delivery charge. */}
               <div className="mt-6 rounded-2xl border-2 border-primary/25 bg-secondary/50 p-5">
                 <p className="flex items-center gap-2 font-semibold">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
-                  {method === "cod" ? "About the Rs 400 advance" : "About paying in full now"}
+                  {method === "cod" ? "About the Rs 200 advance" : "About paying in full now"}
                 </p>
                 {method === "cod" ? (
                   bundle.free_delivery ? (
@@ -559,7 +559,7 @@ function CheckoutPage() {
               </div>
 
               {/* Both methods send money via Easypaisa up front — COD sends the
-                  Rs 400 confirmation advance, Easypaisa sends the full total —
+                  Rs 200 confirmation advance, Easypaisa sends the full total —
                   so the payment panel shows for both, with the amount due now. */}
               <div className="mt-6 grid grid-rows-[1fr] opacity-100 transition-all duration-500">
                 <div className="min-h-0 overflow-hidden">
@@ -747,13 +747,13 @@ function CheckoutPage() {
                   {method === "cod" ? (
                     bundle.free_delivery ? (
                       <>
-                        Send the Rs 400 advance now via Easypaisa to confirm your order — it
+                        Send the Rs 200 advance now via Easypaisa to confirm your order — it
                         comes off your pack price (delivery is free). Pay the remaining{" "}
                         {formatPKR(totals?.balanceDue ?? 0)} in cash when your parcel arrives.
                         We&apos;ll call to confirm before dispatch.
                       </>
                     ) : (
-                      "Send the Rs 400 advance now via Easypaisa to confirm your order. Pay only the product price in cash when your parcel arrives. We'll call to confirm before dispatch."
+                      "Send the Rs 200 advance now via Easypaisa to confirm your order. Pay only the product price in cash when your parcel arrives. We'll call to confirm before dispatch."
                     )
                   ) : (
                     "You've sent the full total by Easypaisa — we'll verify your payment and confirm your order shortly."

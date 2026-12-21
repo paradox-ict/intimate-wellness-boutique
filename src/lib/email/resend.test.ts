@@ -25,10 +25,10 @@ const sampleOrder: OrderEmailData = {
   quantity: 1,
   total_pieces: 1,
   subtotal: 1950,
-  delivery_fee: 400,
-  total: 2350,
+  delivery_fee: 200,
+  total: 2150,
   payment_method: "cod",
-  cod_advance: 400,
+  cod_advance: 200,
   payment_status: "pending_verification",
   status: "pending",
   easypaisa_txn_id: null,
@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 describe("orderRowToEmailData", () => {
-  it("defaults the COD advance to Rs 400 and passes the settings fee through when given", () => {
+  it("defaults the COD advance to Rs 200 and passes the settings fee through when given", () => {
     const row = {
       order_number: "SK-ABC123",
       customer_name: "Ayesha Khan",
@@ -93,8 +93,8 @@ describe("orderRowToEmailData", () => {
       tracking_number: null,
       created_at: "2026-11-15T12:00:00.000Z",
     } as unknown as OrderRow;
-    // Free-delivery order: delivery_fee is 0, but the advance is still 400.
-    expect(orderRowToEmailData(row).cod_advance).toBe(400);
+    // Free-delivery order: delivery_fee is 0, but the advance is still 200.
+    expect(orderRowToEmailData(row).cod_advance).toBe(200);
     expect(orderRowToEmailData(row, 500).cod_advance).toBe(500);
   });
 });

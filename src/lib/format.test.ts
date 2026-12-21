@@ -24,15 +24,15 @@ describe("Pakistani phone numbers", () => {
 });
 
 describe("Order totals", () => {
-  const fees = { cod: 400, easypaisa: 300 };
+  const fees = { cod: 200, easypaisa: 300 };
 
-  it("COD Single: price + Rs 400 delivery, advance Rs 400, balance = product price", () => {
+  it("COD Single: price + Rs 200 delivery, advance Rs 200, balance = product price", () => {
     expect(computeTotals({ price: 1950, pieces: 1, free_delivery: false }, 1, fees, "cod")).toEqual({
       subtotal: 1950,
-      delivery: 400,
-      total: 2350,
+      delivery: 200,
+      total: 2150,
       pieces: 1,
-      advanceDue: 400,
+      advanceDue: 200,
       balanceDue: 1950,
     });
   });
@@ -51,10 +51,10 @@ describe("Order totals", () => {
   it("COD Double x2: fee stays flat per order, not per pack", () => {
     expect(computeTotals({ price: 3450, pieces: 2, free_delivery: false }, 2, fees, "cod")).toEqual({
       subtotal: 6900,
-      delivery: 400,
-      total: 7300,
+      delivery: 200,
+      total: 7100,
       pieces: 4,
-      advanceDue: 400,
+      advanceDue: 200,
       balanceDue: 6900,
     });
   });
@@ -70,14 +70,14 @@ describe("Order totals", () => {
       balanceDue: 0,
     });
   });
-  it("COD Trio (free delivery): total stays the pack price, Rs 400 advance comes off it", () => {
+  it("COD Trio (free delivery): total stays the pack price, Rs 200 advance comes off it", () => {
     expect(computeTotals({ price: 4850, pieces: 3, free_delivery: true }, 1, fees, "cod")).toEqual({
       subtotal: 4850,
       delivery: 0,
       total: 4850,
       pieces: 3,
-      advanceDue: 400,
-      balanceDue: 4450,
+      advanceDue: 200,
+      balanceDue: 4650,
     });
   });
   it("Easypaisa Trio (free delivery): no delivery fee, full pack price due now", () => {
@@ -92,14 +92,14 @@ describe("Order totals", () => {
       balanceDue: 0,
     });
   });
-  it("COD Trio x2 (free delivery): advance stays Rs 400 per order, balance = total − 400", () => {
+  it("COD Trio x2 (free delivery): advance stays Rs 200 per order, balance = total − 200", () => {
     expect(computeTotals({ price: 4850, pieces: 3, free_delivery: true }, 2, fees, "cod")).toEqual({
       subtotal: 9700,
       delivery: 0,
       total: 9700,
       pieces: 6,
-      advanceDue: 400,
-      balanceDue: 9300,
+      advanceDue: 200,
+      balanceDue: 9500,
     });
   });
 });

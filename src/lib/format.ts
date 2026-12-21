@@ -54,12 +54,12 @@ export type PaymentMethod = "cod" | "easypaisa";
  * The delivery fee depends on how the customer pays, flat per order — and
  * on the bundle's free_delivery flag:
  * - Free-delivery pack (Trio): no delivery fee at all. COD still needs the
- *   Rs 400 Easypaisa advance to confirm, but it is DEDUCTED FROM THE PACK
- *   PRICE — the total stays the pack price, balance = total − 400.
- * - Other packs: COD total = price + Rs 400 (the Rs 400 IS the delivery
+ *   Rs 200 Easypaisa advance to confirm, but it is DEDUCTED FROM THE PACK
+ *   PRICE — the total stays the pack price, balance = total − 200.
+ * - Other packs: COD total = price + Rs 200 (the Rs 200 IS the delivery
  *   charge, paid now via Easypaisa; balance = product price in cash on
  *   delivery); Easypaisa prepaid total = price + Rs 300, all due now.
- * Unified: COD advanceDue is always the COD fee (Rs 400), balanceDue =
+ * Unified: COD advanceDue is always the COD fee (Rs 200), balanceDue =
  * total − advanceDue; Easypaisa advanceDue is the full total, balance 0.
  */
 export function computeTotals(

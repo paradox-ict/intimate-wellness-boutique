@@ -12,7 +12,7 @@ export function FinalCta() {
             Your comfort, <em>your secret.</em>
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-primary-foreground/80">
-            Order today — COD with a Rs 400 Easypaisa advance, or pay in full via Easypaisa.
+            Order today — COD with a Rs 200 Easypaisa advance, or pay in full via Easypaisa.
             Plain packaging, guaranteed.
           </p>
           <Button variant="ink" size="xl" className="mt-8" asChild>

@@ -152,8 +152,8 @@ function SuccessPage() {
                   ? order.paymentMethod === "easypaisa"
                     ? "We've received your order and Easypaisa details. We'll verify your payment and confirm shortly."
                     : order.freeDelivery
-                      ? "Your Rs 400 advance via Easypaisa is being verified. It comes off your pack price — delivery is free on this pack — so please pay the remaining balance in cash when your parcel arrives."
-                      : "Your Rs 400 advance via Easypaisa is being verified. Once confirmed, we'll pack and dispatch your order — please pay the remaining product price in cash when your parcel arrives."
+                      ? "Your Rs 200 advance via Easypaisa is being verified. It comes off your pack price — delivery is free on this pack — so please pay the remaining balance in cash when your parcel arrives."
+                      : "Your Rs 200 advance via Easypaisa is being verified. Once confirmed, we'll pack and dispatch your order — please pay the remaining product price in cash when your parcel arrives."
                   : fetching
                     ? "Loading your order details…"
                     : "Your order is placed. Your receipt was emailed to you — it has your order number and the amount to pay."}

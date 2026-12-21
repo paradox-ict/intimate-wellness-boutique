@@ -14,7 +14,7 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
   const lastNote = [...order.events]
     .reverse()
     .find((e) => e.note && e.note !== "Order placed")?.note;
-  // The delivery fee is 0 exactly on a free-delivery pack — the Rs 400 COD
+  // The delivery fee is 0 exactly on a free-delivery pack — the Rs 200 COD
   // advance then comes off the pack price instead of being the delivery
   // charge. advance_due / balance_due come from the server (trackOrder),
   // so this component never derives money itself.
@@ -51,7 +51,7 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
         </span>
       </div>
 
-      {/* Payment verification — for BOTH methods now. COD orders pay a Rs 400
+      {/* Payment verification — for BOTH methods now. COD orders pay a Rs 200
           Easypaisa advance to confirm, so they go through the same
           verification as prepaid Easypaisa orders. */}
       {order.payment_status !== "not_required" && (

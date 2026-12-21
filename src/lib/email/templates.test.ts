@@ -22,10 +22,10 @@ const sampleOrder: OrderEmailData = {
   quantity: 1,
   total_pieces: 1,
   subtotal: 1950,
-  delivery_fee: 400,
-  total: 2350,
+  delivery_fee: 200,
+  total: 2150,
   payment_method: "cod",
-  cod_advance: 400,
+  cod_advance: 200,
   payment_status: "pending_verification",
   status: "pending",
   easypaisa_txn_id: "5278263737",
@@ -49,12 +49,12 @@ describe("order confirmation email", () => {
     const e = orderConfirmationEmail(sampleOrder, easypaisa);
     expect(e.subject).toContain("SK-ABC123");
     expect(e.html).toContain("SK-ABC123");
-    expect(e.html).toContain("Rs 2,350");
+    expect(e.html).toContain("Rs 2,150");
     expect(e.html).toContain("Cash on Delivery");
-    // The Rs 400 advance is due now via Easypaisa; only the product price
+    // The Rs 200 advance is due now via Easypaisa; only the product price
     // is due in cash on delivery.
     expect(e.html).toContain("Advance paid now (Easypaisa)");
-    expect(e.html).toContain("Rs 400");
+    expect(e.html).toContain("Rs 200");
     expect(e.html).toContain("Pay on delivery (cash)");
     expect(e.html).toContain("Rs 1,950");
     expect(e.html).toContain("verifying your advance");
@@ -65,8 +65,8 @@ describe("order confirmation email", () => {
     expect(e.html).toContain("https://rosecare.store/images/rosecare-logo-email.png");
     expect(e.html).not.toContain("rose-mark");
     expect(e.text).toContain("SK-ABC123");
-    expect(e.text).toContain("Rs 2,350");
-    expect(e.text).toContain("Advance paid now (Easypaisa): Rs 400");
+    expect(e.text).toContain("Rs 2,150");
+    expect(e.text).toContain("Advance paid now (Easypaisa): Rs 200");
     expect(e.text).toContain("Pay on delivery (cash): Rs 1,950");
     expect(e.text).toContain("https://rosecare.store/track?order=SK-ABC123");
     expect(e.text).not.toContain("<div");
@@ -105,7 +105,7 @@ describe("order confirmation email", () => {
     expect(owner.text).not.toContain("Rawalpindi, Rawalpindi");
   });
 
-  it("free-delivery Trio COD: total stays the pack price, Rs 400 advance comes off it", () => {
+  it("free-delivery Trio COD: total stays the pack price, Rs 200 advance comes off it", () => {
     const trio: OrderEmailData = {
       ...sampleOrder,
       bundle_name: "Trio",
@@ -115,21 +115,21 @@ describe("order confirmation email", () => {
       subtotal: 4850,
       delivery_fee: 0,
       total: 4850,
-      cod_advance: 400,
+      cod_advance: 200,
     };
     const e = orderConfirmationEmail(trio, easypaisa);
     expect(e.html).toContain("Rs 4,850");
-    // Delivery is Free — and the advance is Rs 400, never Rs 0.
+    // Delivery is Free — and the advance is Rs 200, never Rs 0.
     expect(e.html).toContain("Free");
     expect(e.html).toContain("Advance (deducted from pack price)");
-    expect(e.html).toContain("Rs 400");
+    expect(e.html).toContain("Rs 200");
     expect(e.html).not.toContain("Rs 0");
     expect(e.html).toContain("Pay on delivery (cash)");
-    expect(e.html).toContain("Rs 4,450");
+    expect(e.html).toContain("Rs 4,650");
     expect(e.html).toContain("comes off your pack price");
     expect(e.text).toContain("Delivery: Free");
-    expect(e.text).toContain("Advance (deducted from pack price): Rs 400");
-    expect(e.text).toContain("Pay on delivery (cash): Rs 4,450");
+    expect(e.text).toContain("Advance (deducted from pack price): Rs 200");
+    expect(e.text).toContain("Pay on delivery (cash): Rs 4,650");
     expect(e.text).toContain("Total: Rs 4,850");
   });
 
@@ -145,7 +145,7 @@ describe("order confirmation email", () => {
         delivery_fee: 0,
         total: 4850,
         payment_method: "easypaisa",
-        cod_advance: 400,
+        cod_advance: 200,
       },
       easypaisa,
     );
@@ -253,13 +253,13 @@ describe("order status emails", () => {
 
   it("confirmed email for COD names the advance and the balance due on delivery", () => {
     const e = orderStatusEmail(sampleOrder, "confirmed");
-    expect(e.html).toContain("Rs 400 advance has been verified");
+    expect(e.html).toContain("Rs 200 advance has been verified");
     expect(e.html).toContain("Pay on delivery Rs 1,950");
-    expect(e.text).toContain("Rs 400 advance has been verified");
+    expect(e.text).toContain("Rs 200 advance has been verified");
     expect(e.text).toContain("Pay on delivery Rs 1,950");
   });
 
-  it("confirmed email for free-delivery Trio COD: balance is total − 400, not the subtotal", () => {
+  it("confirmed email for free-delivery Trio COD: balance is total − 200, not the subtotal", () => {
     const trio: OrderEmailData = {
       ...sampleOrder,
       bundle_name: "Trio",
@@ -269,13 +269,13 @@ describe("order status emails", () => {
       subtotal: 4850,
       delivery_fee: 0,
       total: 4850,
-      cod_advance: 400,
+      cod_advance: 200,
     };
     const e = orderStatusEmail(trio, "confirmed");
-    expect(e.html).toContain("Rs 400 advance has been verified");
-    expect(e.html).toContain("Pay on delivery Rs 4,450");
+    expect(e.html).toContain("Rs 200 advance has been verified");
+    expect(e.html).toContain("Pay on delivery Rs 4,650");
     expect(e.html).toContain("came off your pack price");
-    expect(e.text).toContain("Pay on delivery Rs 4,450");
+    expect(e.text).toContain("Pay on delivery Rs 4,650");
   });
 
   it("rejected email for COD names the advance", () => {
@@ -283,7 +283,7 @@ describe("order status emails", () => {
       { ...sampleOrder, payment_status: "rejected", admin_note: "Advance not found" },
       "rejected",
     );
-    expect(e.html).toContain("Rs 400 advance");
+    expect(e.html).toContain("Rs 200 advance");
     expect(e.html).toContain("Advance not found");
   });
 
@@ -322,18 +322,18 @@ describe("owner new-order alert", () => {
   it("COD alert has the customer, the advance/balance split and the admin link", () => {
     const e = ownerNewOrderEmail(sampleOrder, easypaisa);
     expect(e.subject).toContain("SK-ABC123");
-    expect(e.subject).toContain("Rs 2,350");
+    expect(e.subject).toContain("Rs 2,150");
     expect(e.subject).toContain("Cash on Delivery");
     expect(e.html).toContain("Ayesha Khan");
     expect(e.html).toContain("03001234567");
     expect(e.html).toContain("ayesha@example.com");
     expect(e.html).toContain("House 12, Street 4, Gulberg III");
-    expect(e.html).toContain("Rs 400 advance");
+    expect(e.html).toContain("Rs 200 advance");
     expect(e.html).toContain("Rs 1,950");
     expect(e.html).toContain("5278263737");
     expect(e.html).toContain("https://rosecare.store/admin");
     expect(e.text).toContain("https://rosecare.store/admin");
-    expect(e.text).toContain("Rs 400 advance");
+    expect(e.text).toContain("Rs 200 advance");
   });
 
   it("Easypaisa alert shows the transaction and the receipt note", () => {
@@ -359,7 +359,7 @@ describe("owner new-order alert", () => {
     expect(noProof.html).toContain("No receipt screenshot");
   });
 
-  it("free-delivery Trio COD alert: advance Rs 400 off the price, collect Rs 4,450", () => {
+  it("free-delivery Trio COD alert: advance Rs 200 off the price, collect Rs 4,650", () => {
     const trio: OrderEmailData = {
       ...sampleOrder,
       bundle_name: "Trio",
@@ -369,15 +369,15 @@ describe("owner new-order alert", () => {
       subtotal: 4850,
       delivery_fee: 0,
       total: 4850,
-      cod_advance: 400,
+      cod_advance: 200,
     };
     const e = ownerNewOrderEmail(trio, easypaisa);
     expect(e.subject).toContain("Rs 4,850");
-    expect(e.html).toContain("Rs 400 advance");
+    expect(e.html).toContain("Rs 200 advance");
     expect(e.html).toContain("comes off the pack price");
-    expect(e.html).toContain("Rs 4,450");
+    expect(e.html).toContain("Rs 4,650");
     expect(e.html).not.toContain("Rs 0");
-    expect(e.text).toContain("Rs 400 advance");
-    expect(e.text).toContain("Rs 4,450");
+    expect(e.text).toContain("Rs 200 advance");
+    expect(e.text).toContain("Rs 4,650");
   });
 });

@@ -48,12 +48,12 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState<null | "save" | "approve" | "reject">(null);
   const events = useQuery({ ...orderEventsQuery(order?.id ?? ""), enabled: !!order });
-  // The COD fee from settings (Rs 400). The advance is NOT the delivery
+  // The COD fee from settings (Rs 200). The advance is NOT the delivery
   // fee: on a free-delivery pack delivery_fee is 0, but the advance is
-  // still Rs 400 — deducted from the pack price — and the balance is
-  // total − 400.
+  // still Rs 200 — deducted from the pack price — and the balance is
+  // total − 200.
   const { data: settings } = useQuery(adminSettingsQuery);
-  const codFee = settings?.cod_delivery_fee ?? 400;
+  const codFee = settings?.cod_delivery_fee ?? 200;
   // These run before the `if (!order)` guard below, so they use optional
   // chaining — they're only rendered once an order is present.
   const isCod = order?.payment_method === "cod";
@@ -255,7 +255,7 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
           </section>
 
           {/* Both methods send money via Easypaisa up front — COD sends the
-              Rs 400 advance, Easypaisa sends the full total — so both get a
+              Rs 200 advance, Easypaisa sends the full total — so both get a
               payment section with the amount to verify. */}
           <section className="rounded-2xl border-2 border-primary/20 bg-card p-5">
             <h3 className="flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
