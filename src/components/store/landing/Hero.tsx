@@ -116,14 +116,14 @@ export function Hero() {
             A gentle, herbal tightening gel in a single-use applicator. Cleanses, moisturises and
             restores comfort — delivered in a plain box no one will question.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-nowrap items-center gap-2.5 sm:gap-3">
             {/* Shop Now carries the starting price beside it (champagne, as
                 in the old video overlay) so the price stays visible. */}
             <Button
               variant="hero"
               size="xl"
               asChild
-              className="h-12 px-5 text-sm sm:h-14 sm:px-8 sm:text-base"
+              className="h-12 min-w-0 flex-[1.3] whitespace-nowrap px-2 text-[13px] sm:h-14 sm:flex-none sm:px-8 sm:text-base"
             >
               <Link to="/product" hash="buy">
                 <span>Shop now</span>
@@ -137,7 +137,7 @@ export function Hero() {
               variant="line"
               size="xl"
               asChild
-              className="h-12 border-white/30 bg-white/15 px-5 text-sm text-white hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:px-8 sm:text-base"
+              className="h-12 min-w-0 flex-1 whitespace-nowrap border-white/30 bg-white/15 px-2 text-[13px] text-white hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:flex-none sm:px-8 sm:text-base"
             >
               <a href="#how-to-use">How it works</a>
             </Button>
