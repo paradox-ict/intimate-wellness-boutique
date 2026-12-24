@@ -547,7 +547,7 @@ function CheckoutPage() {
                       You pay the full total now via Easypaisa — {formatPKR(totals.total)}
                       {bundle.free_delivery
                         ? " (product price only — delivery is free on this pack)"
-                        : " (product price + Rs 300 delivery)"}{" "}
+                        : " (product price + Rs 200 delivery)"}{" "}
                       — and nothing on delivery.
                     </p>
                     <p>

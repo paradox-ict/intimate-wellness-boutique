@@ -117,7 +117,7 @@ export const getStorefront = createServerFn({ method: "GET" }).handler(
         low_stock: stock > 0 && stock <= (s?.low_stock_threshold ?? 20),
         stock_count: stock,
         cod_delivery_fee: s?.cod_delivery_fee ?? 200,
-        easypaisa_delivery_fee: s?.easypaisa_delivery_fee ?? 300,
+        easypaisa_delivery_fee: s?.easypaisa_delivery_fee ?? 200,
         easypaisa_account_name: s?.easypaisa_account_name ?? "",
         easypaisa_number: s?.easypaisa_number ?? "",
         support_whatsapp: s?.support_whatsapp ?? "",

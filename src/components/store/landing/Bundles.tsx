@@ -131,7 +131,7 @@ export function Bundles() {
                       <Truck className="h-3 w-3" />{" "}
                       {b.free_delivery
                         ? "Free delivery · Rs 200 off pack price"
-                        : "Delivery Rs 300 · Rs 200 COD advance"}
+                        : "Delivery Rs 200 · Rs 200 COD advance"}
                     </span>
                   </div>
                   {/* Direct Buy Now on every card — buys this bundle straight

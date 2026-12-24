@@ -26,7 +26,7 @@ export const FAQS = [
   },
   {
     q: "How does Easypaisa payment work?",
-    a: "At checkout choose Easypaisa and send the full total — product price plus Rs 300 delivery (delivery is free on the Trio pack, so you pay just the pack price) — to our Easypaisa account, then enter your transaction ID and/or upload the receipt screenshot. We verify and confirm your order, usually within a few hours.",
+    a: "At checkout choose Easypaisa and send the full total — product price plus Rs 200 delivery (delivery is free on the Trio pack, so you pay just the pack price) — to our Easypaisa account, then enter your transaction ID and/or upload the receipt screenshot. We verify and confirm your order, usually within a few hours.",
   },
   {
     q: "Can I pay on delivery?",

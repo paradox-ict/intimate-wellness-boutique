@@ -24,7 +24,7 @@ describe("Pakistani phone numbers", () => {
 });
 
 describe("Order totals", () => {
-  const fees = { cod: 200, easypaisa: 300 };
+  const fees = { cod: 200, easypaisa: 200 };
 
   it("COD Single: price + Rs 200 delivery, advance Rs 200, balance = product price", () => {
     expect(computeTotals({ price: 1950, pieces: 1, free_delivery: false }, 1, fees, "cod")).toEqual({
@@ -36,15 +36,15 @@ describe("Order totals", () => {
       balanceDue: 1950,
     });
   });
-  it("Easypaisa Single: price + Rs 300 delivery, full total due now, nothing on delivery", () => {
+  it("Easypaisa Single: price + Rs 200 delivery, full total due now, nothing on delivery", () => {
     expect(
       computeTotals({ price: 1950, pieces: 1, free_delivery: false }, 1, fees, "easypaisa"),
     ).toEqual({
       subtotal: 1950,
-      delivery: 300,
-      total: 2250,
+      delivery: 200,
+      total: 2150,
       pieces: 1,
-      advanceDue: 2250,
+      advanceDue: 2150,
       balanceDue: 0,
     });
   });
@@ -58,15 +58,15 @@ describe("Order totals", () => {
       balanceDue: 6900,
     });
   });
-  it("Easypaisa Double: fee is Rs 300 even on a bigger pack", () => {
+  it("Easypaisa Double: fee is Rs 200 even on a bigger pack", () => {
     expect(
       computeTotals({ price: 3450, pieces: 2, free_delivery: false }, 1, fees, "easypaisa"),
     ).toEqual({
       subtotal: 3450,
-      delivery: 300,
-      total: 3750,
+      delivery: 200,
+      total: 3650,
       pieces: 2,
-      advanceDue: 3750,
+      advanceDue: 3650,
       balanceDue: 0,
     });
   });

@@ -64,18 +64,18 @@ describe("trackedToSuccessDetails (order-success fallback)", () => {
       trackedToSuccessDetails(
         makeTracked({
           payment_method: "easypaisa",
-          delivery_fee: 300,
-          total: 5150,
-          advance_due: 5150,
+          delivery_fee: 200,
+          total: 5050,
+          advance_due: 5050,
           balance_due: 0,
         }),
         "03187166226",
       ),
     ).toEqual({
-      total: 5150,
+      total: 5050,
       paymentMethod: "easypaisa",
       phone: "03187166226",
-      advanceDue: 5150,
+      advanceDue: 5050,
       balanceDue: 0,
       freeDelivery: false,
     });

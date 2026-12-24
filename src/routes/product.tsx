@@ -104,7 +104,7 @@ function ProductPage() {
     "Discreet plain packaging",
     "Cash on Delivery",
     `Easypaisa to ${data.settings.easypaisa_number} — ${data.settings.easypaisa_account_name}`,
-    "Delivery Rs 300 (Easypaisa) · Rs 200 (COD)",
+    "Delivery Rs 200 (Easypaisa) · Rs 200 (COD)",
     ...(freePack ? [`Free delivery on ${freePack.name}`] : []),
     "CE · ISO 9001",
   ];

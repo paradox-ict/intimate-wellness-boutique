@@ -178,8 +178,8 @@ describe("order confirmation email", () => {
       {
         ...sampleOrder,
         payment_method: "easypaisa",
-        delivery_fee: 300,
-        total: 2250,
+        delivery_fee: 200,
+        total: 2150,
         easypaisa_txn_id: "3456789012",
         easypaisa_sender_number: "03009876543",
       },
@@ -189,10 +189,10 @@ describe("order confirmation email", () => {
     expect(e.html).toContain("Abdul Khaliq");
     expect(e.html).toContain("3456789012");
     expect(e.html).toContain("Paid now (Easypaisa)");
-    expect(e.html).toContain("Rs 2,250");
+    expect(e.html).toContain("Rs 2,150");
     expect(e.html).toContain("verifying your payment");
     expect(e.text).toContain("03115778995");
-    expect(e.text).toContain("Paid now (Easypaisa): Rs 2,250");
+    expect(e.text).toContain("Paid now (Easypaisa): Rs 2,150");
   });
 
   it("order-number block is a link to the track deep-link (tap opens the order, which copies the number)", () => {
@@ -289,7 +289,7 @@ describe("order status emails", () => {
 
   it("confirmed email for Easypaisa does not mention a COD advance", () => {
     const e = orderStatusEmail(
-      { ...sampleOrder, payment_method: "easypaisa", delivery_fee: 300, total: 2250 },
+      { ...sampleOrder, payment_method: "easypaisa", delivery_fee: 200, total: 2150 },
       "confirmed",
     );
     expect(e.html).toContain("Your payment has been verified");
@@ -341,8 +341,8 @@ describe("owner new-order alert", () => {
       {
         ...sampleOrder,
         payment_method: "easypaisa",
-        delivery_fee: 300,
-        total: 2250,
+        delivery_fee: 200,
+        total: 2150,
         easypaisa_txn_id: "3456789012",
         easypaisa_sender_number: "03009876543",
         payment_proof_path: "2026-11/abc.jpg",

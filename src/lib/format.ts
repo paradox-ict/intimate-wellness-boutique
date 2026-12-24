@@ -58,7 +58,7 @@ export type PaymentMethod = "cod" | "easypaisa";
  *   PRICE — the total stays the pack price, balance = total − 200.
  * - Other packs: COD total = price + Rs 200 (the Rs 200 IS the delivery
  *   charge, paid now via Easypaisa; balance = product price in cash on
- *   delivery); Easypaisa prepaid total = price + Rs 300, all due now.
+ *   delivery); Easypaisa prepaid total = price + Rs 200, all due now.
  * Unified: COD advanceDue is always the COD fee (Rs 200), balanceDue =
  * total − advanceDue; Easypaisa advanceDue is the full total, balance 0.
  */

@@ -31,7 +31,7 @@ function SettingsPage() {
         easypaisa_account_name: data.easypaisa_account_name,
         easypaisa_number: data.easypaisa_number,
         cod_delivery_fee: String(data.cod_delivery_fee ?? 200),
-        easypaisa_delivery_fee: String(data.easypaisa_delivery_fee ?? 300),
+        easypaisa_delivery_fee: String(data.easypaisa_delivery_fee ?? 200),
         support_whatsapp: data.support_whatsapp,
       });
   }, [data]);
