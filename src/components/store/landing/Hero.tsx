@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Leaf, Lock, ShieldCheck, Truck } from "lucide-react";
+import { Leaf, Lock, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { formatPKR } from "@/lib/format";
@@ -142,11 +142,12 @@ export function Hero() {
               <a href="#how-to-use">How it works</a>
             </Button>
           </div>
-          <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-white">
+          <ul className="mt-6 grid max-w-md grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] font-medium text-white sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:gap-x-5">
             {[
               { icon: Lock, label: "Discreet packaging" },
               { icon: Truck, label: "Cash on Delivery" },
               { icon: ShieldCheck, label: "CE · ISO 9001" },
+              { icon: MapPin, label: "All over Pakistan" },
             ].map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5 whitespace-nowrap">
                 <Icon className="h-4 w-4 shrink-0 text-[#f7e3b5]" />
