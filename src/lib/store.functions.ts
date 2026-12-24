@@ -153,7 +153,17 @@ export const placeOrderSchema = z
     quantity: z.number().int().min(1).max(10),
     customerName: z.string().trim().min(2).max(80),
     phone: phoneSchema,
-    email: z.string().trim().email({ message: "Enter a valid email address" }).max(255),
+    // Email is OPTIONAL (GrabnGear-style easy checkout): blank is fine,
+    // but if the customer types one it must look like an email.
+    email: z
+      .string()
+      .trim()
+      .max(255)
+      .refine((v) => v === "" || /^\S+@\S+\.\S+$/.test(v), {
+        message: "Enter a valid email address",
+      })
+      .optional()
+      .or(z.literal("")),
     city: z.string().trim().min(2).max(60),
     address: z.string().trim().min(8).max(400),
     notes: z.string().trim().max(400).optional().or(z.literal("")),
@@ -211,9 +221,12 @@ export const placeOrder = createServerFn({ method: "POST" })
     // this, anyone could use the store to flood a victim's inbox with order
     // confirmations. Same generic message as the IP limit — never reveal
     // which limit fired. data.phone is already normalised by the schema.
+    // Email is optional — only rate-limit by it when one was given, or
+    // every no-email order would share one bucket and block the others.
+    const email = (data.email ?? "").trim().toLowerCase();
     if (
       hitRateLimit(`order-phone:${data.phone}`, 3, 60 * 60 * 1000) ||
-      hitRateLimit(`order-email:${data.email.toLowerCase()}`, 3, 60 * 60 * 1000)
+      (email !== "" && hitRateLimit(`order-email:${email}`, 3, 60 * 60 * 1000))
     ) {
       return {
         ok: false as const,
@@ -249,7 +262,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       _quantity: data.quantity,
       _customer_name: data.customerName,
       _phone: data.phone,
-      _email: data.email ?? "",
+      _email: email,
       _city: data.city,
       _address: data.address,
       _notes: data.notes ?? "",

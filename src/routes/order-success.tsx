@@ -156,7 +156,7 @@ function SuccessPage() {
                       : "Your Rs 200 advance via Easypaisa is being verified. Once confirmed, we'll pack and dispatch your order — please pay the remaining product price in cash when your parcel arrives."
                   : fetching
                     ? "Loading your order details…"
-                    : "Your order is placed. Your receipt was emailed to you — it has your order number and the amount to pay."}
+                    : "Your order is placed. Save your order number below — you can track your order with it and your mobile number."}
               </p>
               <div className="mt-8 rounded-3xl border border-border/70 bg-card p-6 text-left shadow-card">
                 <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">

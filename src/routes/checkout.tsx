@@ -67,6 +67,173 @@ const CITIES = [
   "Bahawalpur",
   "Sargodha",
   "Abbottabad",
+  "Sukkur",
+  "Larkana",
+  "Sheikhupura",
+  "Rahim Yar Khan",
+  "Jhang",
+  "Dera Ghazi Khan",
+  "Gujrat",
+  "Sahiwal",
+  "Wah Cantonment",
+  "Mardan",
+  "Kasur",
+  "Okara",
+  "Mingora",
+  "Nawabshah",
+  "Chiniot",
+  "Kotri",
+  "Kamoke",
+  "Hafizabad",
+  "Sadiqabad",
+  "Mirpur Khas",
+  "Burewala",
+  "Kohat",
+  "Khanewal",
+  "Dera Ismail Khan",
+  "Turbat",
+  "Muzaffargarh",
+  "Mandi Bahauddin",
+  "Jacobabad",
+  "Shikarpur",
+  "Khuzdar",
+  "Khairpur",
+  "Pakpattan",
+  "Hub",
+  "Daska",
+  "Gojra",
+  "Dadu",
+  "Muridke",
+  "Bahawalnagar",
+  "Samundri",
+  "Tando Allahyar",
+  "Tando Adam",
+  "Jhelum",
+  "Khanpur",
+  "Chishtian",
+  "Attock",
+  "Vehari",
+  "Nowshera",
+  "Khushab",
+  "Chakwal",
+  "Charsadda",
+  "Swabi",
+  "Mianwali",
+  "Layyah",
+  "Bhakkar",
+  "Haripur",
+  "Mansehra",
+  "Gilgit",
+  "Skardu",
+  "Muzaffarabad",
+  "Mirpur",
+  "Kotli",
+  "Rawalakot",
+  "Bannu",
+  "Tank",
+  "Lakki Marwat",
+  "Hangu",
+  "Parachinar",
+  "Timergara",
+  "Dir",
+  "Chitral",
+  "Batagram",
+  "Shangla",
+  "Karak",
+  "Loralai",
+  "Zhob",
+  "Sibi",
+  "Dera Murad Jamali",
+  "Gwadar",
+  "Pasni",
+  "Ormara",
+  "Panjgur",
+  "Kharan",
+  "Nushki",
+  "Chaman",
+  "Pishin",
+  "Kalat",
+  "Mastung",
+  "Uthal",
+  "Bela",
+  "Tando Muhammad Khan",
+  "Badin",
+  "Thatta",
+  "Sujawal",
+  "Mirpur Bathoro",
+  "Kandhkot",
+  "Kashmore",
+  "Ghotki",
+  "Daharki",
+  "Pano Aqil",
+  "Rohri",
+  "Khairpur Nathan Shah",
+  "Mehar",
+  "Sehwan",
+  "Jamshoro",
+  "Hala",
+  "Matiari",
+  "Sanghar",
+  "Shahdadpur",
+  "Umerkot",
+  "Mithi",
+  "Islamkot",
+  "Nagarparkar",
+  "Digri",
+  "Kunri",
+  "Jhuddo",
+  "Kot Ghulam Muhammad",
+  "Samaro",
+  "Arifwala",
+  "Depalpur",
+  "Hujra Shah Muqeem",
+  "Renala Khurd",
+  "Chunian",
+  "Pattoki",
+  "Kot Radha Kishan",
+  "Phool Nagar",
+  "Bhai Pheru",
+  "Wazirabad",
+  "Sambrial",
+  "Pasrur",
+  "Narowal",
+  "Shakargarh",
+  "Zafarwal",
+  "Sarai Alamgir",
+  "Kharian",
+  "Lalamusa",
+  "Dinga",
+  "Phalia",
+  "Malakwal",
+  "Pind Dadan Khan",
+  "Khewra",
+  "Talagang",
+  "Fateh Jang",
+  "Pindi Gheb",
+  "Jand",
+  "Hassan Abdal",
+  "Taxila",
+  "Murree",
+  "Kotli Sattian",
+  "Kahuta",
+  "Gujar Khan",
+  "Daultala",
+  "Sohawa",
+  "Dina",
+  "Mangla",
+  "Bhimber",
+  "Bagh",
+  "Haveli",
+  "Hattian Bala",
+  "Neelum",
+  "Astore",
+  "Diamer",
+  "Ghizer",
+  "Hunza",
+  "Nagar",
+  "Shigar",
+  "Kharmang",
+  "Ghanche",
 ];
 
 type Errors = Partial<
@@ -157,8 +324,10 @@ function CheckoutPage() {
     const e: Errors = {};
     if (form.customerName.trim().length < 2) e.customerName = "Please enter your name";
     if (!normalizePkPhone(form.phone)) e.phone = "Enter a valid mobile number (03XX XXXXXXX)";
-    if (!/^\S+@\S+\.\S+$/.test(form.email))
-      e.email = "Enter a valid email address — we'll send your receipt and tracking updates there";
+    // Email is optional — only flag it when something was typed and it
+    // doesn't look like an email. Leaving it empty never blocks the order.
+    if (form.email.trim() !== "" && !/^\S+@\S+\.\S+$/.test(form.email.trim()))
+      e.email = "That email doesn't look right — fix it, or leave it empty";
     if (form.city.trim().length < 2) e.city = "Please enter your city";
     if (form.address.trim().length < 8) e.address = "Please enter your full address";
     // Both methods send money via Easypaisa up front — COD sends the Rs 200
@@ -179,9 +348,10 @@ function CheckoutPage() {
     setErrors(e);
     if (Object.keys(e).length) {
       toast.error("Please check the highlighted fields");
-      document
-        .querySelector("[aria-invalid='true']")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const firstBad = document.querySelector<HTMLElement>("[aria-invalid='true']");
+      firstBad?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (firstBad instanceof HTMLInputElement || firstBad instanceof HTMLTextAreaElement)
+        firstBad.focus({ preventScroll: true });
       return;
     }
     setSubmitting(true);
@@ -191,6 +361,7 @@ function CheckoutPage() {
           bundleId: bundle.id,
           quantity: qty,
           ...form,
+          email: form.email.trim(),
           paymentMethod: method,
           txnId,
           senderNumber: sender,
@@ -413,6 +584,7 @@ function CheckoutPage() {
                   label="Mobile number"
                   error={errors.phone}
                   hint="Rider will call this number"
+                  className="sm:col-span-2"
                 >
                   <Input
                     type="tel"
@@ -423,22 +595,6 @@ function CheckoutPage() {
                     onBlur={validatePhone}
                     aria-invalid={!!errors.phone}
                     placeholder="03XX XXXXXXX"
-                    className="h-12 rounded-xl"
-                  />
-                </Field>
-                <Field
-                  label="Email"
-                  error={errors.email}
-                  hint="Your receipt and tracking updates go here"
-                >
-                  <Input
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={set("email")}
-                    aria-invalid={!!errors.email}
-                    placeholder="you@example.com"
                     className="h-12 rounded-xl"
                   />
                 </Field>
@@ -473,6 +629,23 @@ function CheckoutPage() {
                     value={form.notes}
                     onChange={set("notes")}
                     placeholder="e.g. Call before delivery"
+                    className="h-12 rounded-xl"
+                  />
+                </Field>
+                <Field
+                  label="Email (optional)"
+                  error={errors.email}
+                  hint="For your receipt and tracking updates — your order works without it too"
+                  className="sm:col-span-2"
+                >
+                  <Input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={set("email")}
+                    aria-invalid={!!errors.email}
+                    placeholder="you@example.com"
                     className="h-12 rounded-xl"
                   />
                 </Field>
