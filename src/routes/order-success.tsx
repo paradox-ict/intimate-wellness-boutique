@@ -187,7 +187,7 @@ function SuccessPage() {
                               <>
                                 Advance paid now (
                                 <img
-                                  src="/images/easypaisa-mark.png"
+                                  src="/images/easypaisa-mark.webp"
                                   alt=""
                                   className="inline-block h-4 w-4 align-[-2px]"
                                 />{" "}
@@ -219,7 +219,7 @@ function SuccessPage() {
                         <span className="min-w-0 text-muted-foreground">
                           Paid via{" "}
                           <img
-                            src="/images/easypaisa-mark.png"
+                            src="/images/easypaisa-mark.webp"
                             alt=""
                             className="inline-block h-4 w-4 align-[-2px]"
                           />{" "}

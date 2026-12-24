@@ -20,18 +20,18 @@ import { Reviews } from "@/components/store/landing/Reviews";
 import { productReviewJsonLd } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
-import pack from "@/assets/product-pack.jpg";
-import packM from "@/assets/product-pack-m.jpg";
-import applicators from "@/assets/product-applicators.jpg";
-import applicatorsM from "@/assets/product-applicators-m.jpg";
-import diagram from "@/assets/product-diagram.jpg";
-import diagramM from "@/assets/product-diagram-m.jpg";
-import benefitsImg from "@/assets/product-benefits.jpg";
-import benefitsM from "@/assets/product-benefits-m.jpg";
-import beforeAfter from "@/assets/product-before-after.jpg";
-import beforeAfterM from "@/assets/product-before-after-m.jpg";
-import lifestyle from "@/assets/product-lifestyle.jpg";
-import lifestyleM from "@/assets/product-lifestyle-m.jpg";
+import pack from "@/assets/product-pack.webp";
+import packM from "@/assets/product-pack-m.webp";
+import applicators from "@/assets/product-applicators.webp";
+import applicatorsM from "@/assets/product-applicators-m.webp";
+import diagram from "@/assets/product-diagram.webp";
+import diagramM from "@/assets/product-diagram-m.webp";
+import benefitsImg from "@/assets/product-benefits.webp";
+import benefitsM from "@/assets/product-benefits-m.webp";
+import beforeAfter from "@/assets/product-before-after.webp";
+import beforeAfterM from "@/assets/product-before-after-m.webp";
+import lifestyle from "@/assets/product-lifestyle.webp";
+import lifestyleM from "@/assets/product-lifestyle-m.webp";
 
 export const Route = createFileRoute("/product")({
   head: () => ({
@@ -174,7 +174,7 @@ function ProductPage() {
                   className="aspect-square w-full object-cover"
                 />
               </button>
-              <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-card/85 text-foreground shadow-card backdrop-blur">
+              <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-card text-foreground shadow-card">
                 <Expand className="h-4 w-4" />
               </span>
             </div>

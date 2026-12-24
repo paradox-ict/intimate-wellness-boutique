@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { StoreShell } from "@/components/store/StoreShell";
 import { QuantityStepper } from "@/components/store/QuantityStepper";
+import { CityPicker, type CitySelection } from "@/components/store/CityPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +28,7 @@ import { placeOrder } from "@/lib/store.functions";
 import { computeTotals, formatPKR, formatPkPhoneDisplay, normalizePkPhone } from "@/lib/format";
 import { compressImage } from "@/lib/image";
 import { cn, copyText } from "@/lib/utils";
-import productImg from "@/assets/product-pack-m.jpg";
+import productImg from "@/assets/product-pack-m.webp";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -52,192 +53,11 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-const CITIES = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Faisalabad",
-  "Multan",
-  "Peshawar",
-  "Quetta",
-  "Hyderabad",
-  "Sialkot",
-  "Gujranwala",
-  "Bahawalpur",
-  "Sargodha",
-  "Abbottabad",
-  "Sukkur",
-  "Larkana",
-  "Sheikhupura",
-  "Rahim Yar Khan",
-  "Jhang",
-  "Dera Ghazi Khan",
-  "Gujrat",
-  "Sahiwal",
-  "Wah Cantonment",
-  "Mardan",
-  "Kasur",
-  "Okara",
-  "Mingora",
-  "Nawabshah",
-  "Chiniot",
-  "Kotri",
-  "Kamoke",
-  "Hafizabad",
-  "Sadiqabad",
-  "Mirpur Khas",
-  "Burewala",
-  "Kohat",
-  "Khanewal",
-  "Dera Ismail Khan",
-  "Turbat",
-  "Muzaffargarh",
-  "Mandi Bahauddin",
-  "Jacobabad",
-  "Shikarpur",
-  "Khuzdar",
-  "Khairpur",
-  "Pakpattan",
-  "Hub",
-  "Daska",
-  "Gojra",
-  "Dadu",
-  "Muridke",
-  "Bahawalnagar",
-  "Samundri",
-  "Tando Allahyar",
-  "Tando Adam",
-  "Jhelum",
-  "Khanpur",
-  "Chishtian",
-  "Attock",
-  "Vehari",
-  "Nowshera",
-  "Khushab",
-  "Chakwal",
-  "Charsadda",
-  "Swabi",
-  "Mianwali",
-  "Layyah",
-  "Bhakkar",
-  "Haripur",
-  "Mansehra",
-  "Gilgit",
-  "Skardu",
-  "Muzaffarabad",
-  "Mirpur",
-  "Kotli",
-  "Rawalakot",
-  "Bannu",
-  "Tank",
-  "Lakki Marwat",
-  "Hangu",
-  "Parachinar",
-  "Timergara",
-  "Dir",
-  "Chitral",
-  "Batagram",
-  "Shangla",
-  "Karak",
-  "Loralai",
-  "Zhob",
-  "Sibi",
-  "Dera Murad Jamali",
-  "Gwadar",
-  "Pasni",
-  "Ormara",
-  "Panjgur",
-  "Kharan",
-  "Nushki",
-  "Chaman",
-  "Pishin",
-  "Kalat",
-  "Mastung",
-  "Uthal",
-  "Bela",
-  "Tando Muhammad Khan",
-  "Badin",
-  "Thatta",
-  "Sujawal",
-  "Mirpur Bathoro",
-  "Kandhkot",
-  "Kashmore",
-  "Ghotki",
-  "Daharki",
-  "Pano Aqil",
-  "Rohri",
-  "Khairpur Nathan Shah",
-  "Mehar",
-  "Sehwan",
-  "Jamshoro",
-  "Hala",
-  "Matiari",
-  "Sanghar",
-  "Shahdadpur",
-  "Umerkot",
-  "Mithi",
-  "Islamkot",
-  "Nagarparkar",
-  "Digri",
-  "Kunri",
-  "Jhuddo",
-  "Kot Ghulam Muhammad",
-  "Samaro",
-  "Arifwala",
-  "Depalpur",
-  "Hujra Shah Muqeem",
-  "Renala Khurd",
-  "Chunian",
-  "Pattoki",
-  "Kot Radha Kishan",
-  "Phool Nagar",
-  "Bhai Pheru",
-  "Wazirabad",
-  "Sambrial",
-  "Pasrur",
-  "Narowal",
-  "Shakargarh",
-  "Zafarwal",
-  "Sarai Alamgir",
-  "Kharian",
-  "Lalamusa",
-  "Dinga",
-  "Phalia",
-  "Malakwal",
-  "Pind Dadan Khan",
-  "Khewra",
-  "Talagang",
-  "Fateh Jang",
-  "Pindi Gheb",
-  "Jand",
-  "Hassan Abdal",
-  "Taxila",
-  "Murree",
-  "Kotli Sattian",
-  "Kahuta",
-  "Gujar Khan",
-  "Daultala",
-  "Sohawa",
-  "Dina",
-  "Mangla",
-  "Bhimber",
-  "Bagh",
-  "Haveli",
-  "Hattian Bala",
-  "Neelum",
-  "Astore",
-  "Diamer",
-  "Ghizer",
-  "Hunza",
-  "Nagar",
-  "Shigar",
-  "Kharmang",
-  "Ghanche",
-];
-
 type Errors = Partial<
-  Record<"customerName" | "phone" | "email" | "city" | "address" | "payment", string | undefined>
+  Record<
+    "customerName" | "phone" | "email" | "city" | "province" | "address" | "payment",
+    string | undefined
+  >
 >;
 
 function CheckoutPage() {
@@ -250,9 +70,13 @@ function CheckoutPage() {
     customerName: "",
     phone: "",
     email: "",
-    city: "",
     address: "",
     notes: "",
+  });
+  const [citySel, setCitySel] = useState<CitySelection>({
+    city: "",
+    province: "",
+    custom: false,
   });
   const [method, setMethod] = useState<"cod" | "easypaisa">("cod");
   const [txnId, setTxnId] = useState("");
@@ -328,7 +152,9 @@ function CheckoutPage() {
     // doesn't look like an email. Leaving it empty never blocks the order.
     if (form.email.trim() !== "" && !/^\S+@\S+\.\S+$/.test(form.email.trim()))
       e.email = "That email doesn't look right — fix it, or leave it empty";
-    if (form.city.trim().length < 2) e.city = "Please enter your city";
+    if (citySel.city.trim().length < 2)
+      e.city = citySel.custom ? "Please type your city" : "Please select your city";
+    if (citySel.custom && !citySel.province) e.province = "Please select your province";
     if (form.address.trim().length < 8) e.address = "Please enter your full address";
     // Both methods send money via Easypaisa up front — COD sends the Rs 200
     // confirmation advance, Easypaisa sends the full total — so both need a
@@ -350,7 +176,12 @@ function CheckoutPage() {
       toast.error("Please check the highlighted fields");
       const firstBad = document.querySelector<HTMLElement>("[aria-invalid='true']");
       firstBad?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (firstBad instanceof HTMLInputElement || firstBad instanceof HTMLTextAreaElement)
+      if (
+        firstBad instanceof HTMLInputElement ||
+        firstBad instanceof HTMLTextAreaElement ||
+        firstBad instanceof HTMLButtonElement ||
+        firstBad instanceof HTMLSelectElement
+      )
         firstBad.focus({ preventScroll: true });
       return;
     }
@@ -362,6 +193,7 @@ function CheckoutPage() {
           quantity: qty,
           ...form,
           email: form.email.trim(),
+          city: `${citySel.city.trim()}, ${citySel.province}`,
           paymentMethod: method,
           txnId,
           senderNumber: sender,
@@ -434,7 +266,7 @@ function CheckoutPage() {
   const summary = (
     <div className="space-y-5">
       <div className="flex gap-4">
-        <img src={productImg} alt="" width={720} height={720} decoding="async" className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
+        <img src={productImg} alt="" width={720} height={720} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg leading-tight">Herbal Tightening Gel</p>
           <p className="text-sm text-muted-foreground">
@@ -452,7 +284,7 @@ function CheckoutPage() {
             type="button"
             onClick={() => setBundle(b.id)}
             className={cn(
-              "rounded-xl border px-2 py-2 text-center text-xs transition-all",
+              "min-h-12 rounded-xl border px-2 py-2 text-center text-xs transition-colors",
               b.id === bundle.id
                 ? "border-primary bg-secondary/60 font-semibold"
                 : "border-border hover:border-primary/40",
@@ -527,7 +359,7 @@ function CheckoutPage() {
           className="mx-auto grid max-w-6xl gap-8 px-5 pb-32 pt-8 md:grid-cols-[1.3fr_1fr] md:px-8 md:pb-20 md:pt-12"
         >
           <div className="space-y-6">
-            <div className="animate-fade-up">
+            <div>
               <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
                 ← Continue shopping
               </Link>
@@ -566,7 +398,7 @@ function CheckoutPage() {
               </div>
             </div>
 
-            <fieldset className="animate-fade-up rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7 [animation-delay:100ms]">
+            <fieldset className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7">
               <legend className="sr-only">Delivery details</legend>
               <StepTitle n={1} title="Delivery details" />
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -598,22 +430,17 @@ function CheckoutPage() {
                     className="h-12 rounded-xl"
                   />
                 </Field>
-                <Field label="City" error={errors.city} className="sm:col-span-2">
-                  <Input
-                    list="pk-cities"
-                    autoComplete="address-level2"
-                    value={form.city}
-                    onChange={set("city")}
-                    aria-invalid={!!errors.city}
-                    placeholder="Start typing your city"
-                    className="h-12 rounded-xl"
+                <div className="sm:col-span-2">
+                  <CityPicker
+                    value={citySel}
+                    onChange={(next) => {
+                      setCitySel(next);
+                      setErrors((er) => ({ ...er, city: undefined, province: undefined }));
+                    }}
+                    cityError={errors.city}
+                    provinceError={errors.province}
                   />
-                  <datalist id="pk-cities">
-                    {CITIES.map((c) => (
-                      <option key={c} value={c} />
-                    ))}
-                  </datalist>
-                </Field>
+                </div>
                 <Field label="Full address" error={errors.address} className="sm:col-span-2">
                   <Textarea
                     autoComplete="street-address"
@@ -652,7 +479,7 @@ function CheckoutPage() {
               </div>
             </fieldset>
 
-            <fieldset className="animate-fade-up rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7 [animation-delay:200ms]">
+            <fieldset className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7">
               <legend className="sr-only">Payment</legend>
               <StepTitle n={2} title="Payment method" />
               <div role="radiogroup" className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -666,7 +493,7 @@ function CheckoutPage() {
                 <PayOption
                   active={method === "easypaisa"}
                   onClick={() => setMethod("easypaisa")}
-                  icon={<img src="/images/easypaisa-mark.png" alt="" className="h-8 w-8" />}
+                  icon={<img src="/images/easypaisa-mark.webp" alt="" width={96} height={96} decoding="async" className="h-8 w-8" />}
                   // The real Easypaisa mark carries its own colours (dark
                   // navy + green), so it sits on a white chip in both
                   // states instead of the rose/muted icon chip.
@@ -734,10 +561,9 @@ function CheckoutPage() {
               {/* Both methods send money via Easypaisa up front — COD sends the
                   Rs 200 confirmation advance, Easypaisa sends the full total —
                   so the payment panel shows for both, with the amount due now. */}
-              <div className="mt-6 grid grid-rows-[1fr] opacity-100 transition-all duration-500">
-                <div className="min-h-0 overflow-hidden">
+              <div className="mt-6">
                   <div className="space-y-5 rounded-2xl border border-dashed border-primary/30 bg-secondary/40 p-5">
-                    <img src="/images/easypaisa-logo.png" alt="Easypaisa" className="h-6 w-auto" />
+                    <img src="/images/easypaisa-logo.webp" alt="Easypaisa" width={360} height={100} decoding="async" className="h-6 w-auto" />
                     <ol className="space-y-2 text-sm">
                       <li>
                         <span className="font-semibold">1.</span> Open Easypaisa and send{" "}
@@ -857,11 +683,10 @@ function CheckoutPage() {
                       </p>
                     )}
                   </div>
-                </div>
               </div>
             </fieldset>
 
-            <fieldset className="animate-fade-up rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7 [animation-delay:200ms]">
+            <fieldset className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7">
               <legend className="sr-only">Review your order</legend>
               <StepTitle n={3} title="Review your order" />
               <div className="mt-6 space-y-2 text-sm">
@@ -969,13 +794,13 @@ function CheckoutPage() {
           </div>
 
           <aside className="hidden md:block">
-            <div className="sticky top-28 rounded-3xl border border-border/70 bg-card p-7 shadow-card animate-fade-up [animation-delay:150ms]">
+            <div className="sticky top-28 rounded-3xl border border-border/70 bg-card p-7 shadow-card">
               <h2 className="mb-5 text-2xl font-light">Order summary</h2>
               {summary}
             </div>
           </aside>
 
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 p-3 backdrop-blur-xl md:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:hidden">
             <Button
               type="submit"
               variant="hero"
@@ -1063,7 +888,7 @@ function PayOption({
       aria-checked={active}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-300",
+        "flex h-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors duration-200",
         active
           ? "border-primary bg-secondary/50 shadow-soft"
           : "border-border hover:border-primary/40",

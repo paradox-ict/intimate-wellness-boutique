@@ -11,26 +11,41 @@ export function Hero() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const from = Math.min(...data.bundles.map((b) => b.price));
 
-  // Autoplay can be slow to start in headless / low-power browsers — keep
-  // nudging play() for a few seconds, and resume when the tab becomes visible.
+  // Keep the film playing only while it is on screen: pause when scrolled
+  // past (a playing video under the rest of the page is pure GPU/battery
+  // cost on budget phones and makes scrolling feel choppy), resume when it
+  // comes back. Autoplay can be slow to start in low-power browsers, so
+  // nudge play() a few times until it is actually rolling.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    let onScreen = true;
     let tries = 0;
     const nudge = () => {
-      if (v.paused && tries < 6) {
+      if (onScreen && !document.hidden && v.paused && tries < 6) {
         tries += 1;
         void v.play().catch(() => undefined);
       }
     };
     const id = window.setInterval(nudge, 1200);
     const onVis = () => {
-      if (!document.hidden) nudge();
+      if (document.hidden) v.pause();
+      else nudge();
     };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) nudge();
+        else v.pause();
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(v);
     document.addEventListener("visibilitychange", onVis);
     nudge();
     return () => {
       window.clearInterval(id);
+      io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
@@ -54,7 +69,7 @@ export function Hero() {
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         poster="/videos/hero-video-poster.jpg"
         aria-label="RoseCare herbal tightening gel — product film"
       >
@@ -87,9 +102,9 @@ export function Hero() {
           marquee all keep running exactly as before. */}
       <div className="relative mx-auto flex h-full max-w-7xl items-center px-5 md:px-8">
         <div className="max-w-xl py-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-            <Leaf className="h-3.5 w-3.5" /> Herbal intimate care
-          </div>
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-white/90">
+            <Leaf className="h-4 w-4 text-[#f7e3b5]" /> Herbal intimate care
+          </p>
           <h1 className="mt-5 text-[2rem] font-light leading-[1.05] text-white sm:text-5xl lg:text-6xl">
             Calm care for
             <br />
@@ -108,7 +123,7 @@ export function Hero() {
               variant="hero"
               size="xl"
               asChild
-              className="h-11 px-5 text-sm sm:h-14 sm:px-8 sm:text-base"
+              className="h-12 px-5 text-sm sm:h-14 sm:px-8 sm:text-base"
             >
               <Link to="/product" hash="buy">
                 <span>Shop now</span>
@@ -122,28 +137,23 @@ export function Hero() {
               variant="line"
               size="xl"
               asChild
-              className="h-11 border-white/30 bg-white/15 px-5 text-sm text-white hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:px-8 sm:text-base"
+              className="h-12 border-white/30 bg-white/15 px-5 text-sm text-white hover:border-white/50 hover:bg-white/20 hover:text-white sm:h-14 sm:px-8 sm:text-base"
             >
               <a href="#how-to-use">How it works</a>
             </Button>
           </div>
-          <div className="mt-6 grid max-w-lg grid-cols-3 gap-2 sm:gap-3">
+          <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-white">
             {[
               { icon: Lock, label: "Discreet packaging" },
               { icon: Truck, label: "Cash on Delivery" },
               { icon: ShieldCheck, label: "CE · ISO 9001" },
             ].map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className="flex flex-col items-start gap-1.5 rounded-2xl border border-white/20 bg-white/15 p-2.5 sm:p-3"
-              >
-                <Icon className="h-4 w-4 text-[#f7e3b5]" />
-                <span className="text-[11px] font-medium leading-tight text-white sm:text-xs">
-                  {label}
-                </span>
-              </div>
+              <li key={label} className="flex items-center gap-1.5 whitespace-nowrap">
+                <Icon className="h-4 w-4 shrink-0 text-[#f7e3b5]" />
+                {label}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

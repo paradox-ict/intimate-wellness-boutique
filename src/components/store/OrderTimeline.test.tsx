@@ -41,7 +41,7 @@ function makeOrder(overrides: Partial<TrackedOrder>): TrackedOrder {
 describe("OrderTimeline Easypaisa branding", () => {
   it("shows the real Easypaisa mark for a prepaid Easypaisa order", () => {
     const { container } = render(<OrderTimeline order={makeOrder({})} />);
-    const marks = container.querySelectorAll('img[src="/images/easypaisa-mark.png"]');
+    const marks = container.querySelectorAll('img[src="/images/easypaisa-mark.webp"]');
     // Payment banner + Payment row.
     expect(marks.length).toBe(2);
   });
@@ -57,7 +57,7 @@ describe("OrderTimeline Easypaisa branding", () => {
         })}
       />,
     );
-    expect(container.querySelectorAll('img[src="/images/easypaisa-mark.png"]')).toHaveLength(0);
+    expect(container.querySelectorAll('img[src="/images/easypaisa-mark.webp"]')).toHaveLength(0);
     expect(screen.getByText("Cash on Delivery")).toBeInTheDocument();
   });
 });

@@ -161,7 +161,7 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
   return (
     <Sheet open={!!order} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="w-full overflow-y-auto bg-background p-0 sm:max-w-xl">
-        <SheetHeader className="sticky top-0 z-10 border-b border-border bg-background/95 px-6 py-5 text-left backdrop-blur">
+        <SheetHeader className="sticky top-0 z-10 border-b border-border bg-background px-6 py-5 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-2xl font-normal">
             {order.order_number}
             <button
@@ -259,7 +259,7 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
               payment section with the amount to verify. */}
           <section className="rounded-2xl border-2 border-primary/20 bg-card p-5">
             <h3 className="flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              <img src="/images/easypaisa-mark.png" alt="" className="h-5 w-5 shrink-0" />
+              <img src="/images/easypaisa-mark.webp" alt="" className="h-5 w-5 shrink-0" />
               {order.payment_method === "cod" ? "COD advance (Easypaisa)" : "Easypaisa payment"}
             </h3>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">

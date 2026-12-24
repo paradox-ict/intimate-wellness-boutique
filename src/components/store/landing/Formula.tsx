@@ -1,7 +1,7 @@
 import { Check, Leaf } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import flatlay from "@/assets/herbal-flatlay.jpg";
-import flatlayM from "@/assets/herbal-flatlay-m.jpg";
+import flatlay from "@/assets/herbal-flatlay.webp";
+import flatlayM from "@/assets/herbal-flatlay-m.webp";
 
 const POINTS = [
   "Herbal & natural plant extracts",
@@ -24,6 +24,7 @@ export function Formula() {
               width={1200}
               height={1200}
               loading="lazy"
+              decoding="async"
               className="aspect-square w-full object-cover transition-transform duration-[2s] hover:scale-105"
             />
           </div>
@@ -64,7 +65,7 @@ export function Formula() {
                 as="li"
                 key={p}
                 delay={i * 90}
-                className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card/80 px-4 py-3.5 backdrop-blur"
+                className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3.5"
               >
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sage text-sage-foreground">
                   <Check className="h-4 w-4" />

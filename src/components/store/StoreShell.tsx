@@ -20,6 +20,9 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      {/* Checkout's fixed Place Order bar must never cover the footer's
+          last lines at max scroll. */}
+      {hideBar && <div className="h-24 bg-ink md:hidden" aria-hidden="true" />}
       <CartDrawer />
       {!hideBar && <StickyBuyBar />}
       <FloatingWhatsApp />

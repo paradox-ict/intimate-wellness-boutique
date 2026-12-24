@@ -64,7 +64,7 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-muted/50">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <Logo />
@@ -101,7 +101,7 @@ function AdminLayout() {
       <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-6 md:pb-12">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-border bg-card/95 backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-border bg-card md:hidden">
         {NAV.map((n) => (
           <Link
             key={n.to}

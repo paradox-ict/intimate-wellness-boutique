@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
-import pack from "@/assets/product-pack.jpg";
-import packM from "@/assets/product-pack-m.jpg";
-import applicators from "@/assets/product-applicators.jpg";
-import applicatorsM from "@/assets/product-applicators-m.jpg";
-import diagram from "@/assets/product-diagram.jpg";
-import diagramM from "@/assets/product-diagram-m.jpg";
-import benefits from "@/assets/product-benefits.jpg";
-import benefitsM from "@/assets/product-benefits-m.jpg";
+import pack from "@/assets/product-pack.webp";
+import packM from "@/assets/product-pack-m.webp";
+import applicators from "@/assets/product-applicators.webp";
+import applicatorsM from "@/assets/product-applicators-m.webp";
+import diagram from "@/assets/product-diagram.webp";
+import diagramM from "@/assets/product-diagram-m.webp";
+import benefits from "@/assets/product-benefits.webp";
+import benefitsM from "@/assets/product-benefits-m.webp";
 
 const SHOTS = [
   {

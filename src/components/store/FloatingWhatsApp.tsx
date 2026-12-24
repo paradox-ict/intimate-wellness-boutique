@@ -36,7 +36,7 @@ export function FloatingWhatsApp() {
         rel="noopener"
         aria-label="Chat with RoseCare on WhatsApp"
         className={cn(
-          "fixed bottom-4 right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-all duration-500 hover:bg-[#1eb856] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] md:hidden",
+          "fixed bottom-4 right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-[transform,opacity,background-color] duration-300 hover:bg-[#1eb856] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] md:hidden",
           barVisible
             ? "pointer-events-none translate-y-4 opacity-0"
             : "translate-y-0 opacity-100",
@@ -50,7 +50,7 @@ export function FloatingWhatsApp() {
         target="_blank"
         rel="noopener"
         aria-label="Chat with RoseCare on WhatsApp"
-        className="fixed bottom-6 right-6 z-30 hidden h-[60px] w-[60px] place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#1eb856] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] md:grid"
+        className="fixed bottom-6 right-6 z-30 hidden h-[60px] w-[60px] place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-[transform,background-color] duration-200 hover:-translate-y-1 hover:bg-[#1eb856] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] md:grid"
       >
         <WhatsAppIcon className="h-8 w-8" />
       </a>

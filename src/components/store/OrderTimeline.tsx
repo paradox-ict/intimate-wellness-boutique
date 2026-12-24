@@ -71,7 +71,7 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
             ) : (
               <>
                 <img
-                  src="/images/easypaisa-mark.png"
+                  src="/images/easypaisa-mark.webp"
                   alt=""
                   className="mr-1 inline-block h-4 w-4 align-[-2px]"
                 />
@@ -211,7 +211,7 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
           <dt className="text-xs text-muted-foreground">Payment</dt>
           <dd className="flex items-center gap-1.5 font-medium">
             {order.payment_method === "easypaisa" && (
-              <img src="/images/easypaisa-mark.png" alt="" className="h-4 w-4 shrink-0" />
+              <img src="/images/easypaisa-mark.webp" alt="" className="h-4 w-4 shrink-0" />
             )}
             {order.payment_method === "cod" ? "Cash on Delivery" : "Easypaisa"}
           </dd>

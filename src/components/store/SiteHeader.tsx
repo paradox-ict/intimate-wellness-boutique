@@ -36,7 +36,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-background transition-all duration-500",
+        "sticky top-0 z-40 bg-background transition-colors duration-300",
         scrolled ? "border-b border-border/60" : "border-b border-transparent",
       )}
     >
@@ -50,7 +50,7 @@ export function SiteHeader() {
               className="group relative text-sm font-medium text-foreground/75 transition-colors hover:text-foreground"
             >
               {n.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100" />
             </a>
           ))}
         </nav>
@@ -106,7 +106,7 @@ export function SiteHeader() {
       </div>
       <div
         className={cn(
-          "grid overflow-hidden border-border/60 bg-background transition-all duration-500 lg:hidden",
+          "grid overflow-hidden border-border/60 bg-background transition-[grid-template-rows] duration-300 lg:hidden",
           mobileOpen ? "grid-rows-[1fr] border-b" : "grid-rows-[0fr]",
         )}
       >

@@ -10,7 +10,7 @@ export function Logo({ className, invert = false }: { className?: string; invert
     >
       <img
         src={
-          invert ? "/images/rosecare-mark-black.png" : "/images/rosecare-mark-white.png"
+          invert ? "/images/rosecare-mark-black.webp" : "/images/rosecare-mark-white.webp"
         }
         alt=""
         width={57}

@@ -59,12 +59,12 @@ export function StickyBuyBar() {
     <div
       ref={barRef}
       className={cn(
-        "fixed inset-x-3 bottom-3 z-30 transition-all duration-500 md:hidden",
+        "fixed inset-x-3 bottom-3 z-30 transition-[transform,opacity] duration-500 md:hidden",
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0",
       )}
       aria-hidden={!show}
     >
-      <div className="flex items-center gap-2 rounded-full border border-border/60 bg-card/90 p-2 shadow-soft backdrop-blur-xl">
+      <div className="flex items-center gap-2 rounded-full border border-border/60 bg-card p-2 shadow-soft">
         <a
           href={WHATSAPP_URL}
           target="_blank"
