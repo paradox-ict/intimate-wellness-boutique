@@ -12,10 +12,10 @@ function makeOrder(overrides: Partial<TrackedOrder>): TrackedOrder {
     bundle_name: "Trio",
     quantity: 1,
     total_pieces: 3,
-    subtotal: 4850,
+    subtotal: 7850,
     delivery_fee: 0,
-    total: 4850,
-    advance_due: 4850,
+    total: 7850,
+    advance_due: 7850,
     balance_due: 0,
     city: "Lahore",
     tracking_number: null,
@@ -53,7 +53,7 @@ describe("OrderTimeline Easypaisa branding", () => {
           payment_method: "cod",
           payment_status: "pending_verification",
           advance_due: 200,
-          balance_due: 4650,
+          balance_due: 7650,
         })}
       />,
     );

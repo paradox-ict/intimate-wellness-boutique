@@ -11,11 +11,11 @@ function makeTracked(over: Partial<TrackedOrder>): TrackedOrder {
     bundle_name: "Trio",
     quantity: 1,
     total_pieces: 3,
-    subtotal: 4850,
+    subtotal: 7850,
     delivery_fee: 0,
-    total: 4850,
+    total: 7850,
     advance_due: 200,
-    balance_due: 4650,
+    balance_due: 7650,
     city: "Rawalpindi",
     tracking_number: null,
     created_at: "2026-11-15T12:00:00.000Z",
@@ -27,11 +27,11 @@ function makeTracked(over: Partial<TrackedOrder>): TrackedOrder {
 describe("trackedToSuccessDetails (order-success fallback)", () => {
   it("maps a free-delivery Trio COD order: advance 200 off the pack price", () => {
     expect(trackedToSuccessDetails(makeTracked({}), "03187166226")).toEqual({
-      total: 4850,
+      total: 7850,
       paymentMethod: "cod",
       phone: "03187166226",
       advanceDue: 200,
-      balanceDue: 4650,
+      balanceDue: 7650,
       freeDelivery: true,
     });
   });
@@ -42,19 +42,19 @@ describe("trackedToSuccessDetails (order-success fallback)", () => {
         makeTracked({
           bundle_name: "Single",
           total_pieces: 1,
-          subtotal: 1950,
+          subtotal: 2950,
           delivery_fee: 200,
-          total: 2150,
-          balance_due: 1950,
+          total: 3150,
+          balance_due: 2950,
         }),
         "03187166226",
       ),
     ).toEqual({
-      total: 2150,
+      total: 3150,
       paymentMethod: "cod",
       phone: "03187166226",
       advanceDue: 200,
-      balanceDue: 1950,
+      balanceDue: 2950,
       freeDelivery: false,
     });
   });
@@ -65,17 +65,17 @@ describe("trackedToSuccessDetails (order-success fallback)", () => {
         makeTracked({
           payment_method: "easypaisa",
           delivery_fee: 200,
-          total: 5050,
-          advance_due: 5050,
+          total: 8050,
+          advance_due: 8050,
           balance_due: 0,
         }),
         "03187166226",
       ),
     ).toEqual({
-      total: 5050,
+      total: 8050,
       paymentMethod: "easypaisa",
       phone: "03187166226",
-      advanceDue: 5050,
+      advanceDue: 8050,
       balanceDue: 0,
       freeDelivery: false,
     });

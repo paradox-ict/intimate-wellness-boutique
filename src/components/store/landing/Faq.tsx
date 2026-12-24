@@ -34,11 +34,11 @@ export const FAQS = [
   },
   {
     q: "Why do I pay Rs 200 in advance for COD?",
-    a: "The Rs 200 is a confirmation advance — it proves the order is genuine, so we can pack and dispatch it. It is never an extra fee: on most packs it IS the delivery charge, and on the Trio pack (free delivery) it comes off the pack price, so your total stays Rs 4,850. You only ever pay the rest in cash when your parcel arrives, and your order is confirmed only after we verify the advance.",
+    a: "The Rs 200 is a confirmation advance — it proves the order is genuine, so we can pack and dispatch it. It is never an extra fee: on most packs it IS the delivery charge, and on the Trio pack (free delivery) it comes off the pack price, so your total stays Rs 7,850. You only ever pay the rest in cash when your parcel arrives, and your order is confirmed only after we verify the advance.",
   },
   {
     q: "Is delivery really free on Trio?",
-    a: "Yes — the Trio pack ships free, with no delivery charge at all. The Rs 200 advance still applies (every COD order needs it to confirm), but it comes off the pack price, so you still pay Rs 4,850 total: Rs 200 now via Easypaisa, and Rs 4,650 in cash on delivery.",
+    a: "Yes — the Trio pack ships free, with no delivery charge at all. The Rs 200 advance still applies (every COD order needs it to confirm), but it comes off the pack price, so you still pay Rs 7,850 total: Rs 200 now via Easypaisa, and Rs 7,650 in cash on delivery.",
   },
   {
     q: "How long does delivery take?",
