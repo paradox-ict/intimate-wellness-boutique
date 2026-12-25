@@ -1,7 +1,20 @@
-// GA4 analytics — active only when VITE_GA4_MEASUREMENT_ID is set in the
-// deployment environment (e.g. G-XXXXXXXXXX). Until the owner creates the
-// RoseCare GA4 property and the ID is added, every call is a safe no-op and
-// no third-party script loads, so the storefront stays exactly as fast.
+// Storefront analytics — GA4 + PostHog + Microsoft Clarity.
+// Owner instruction 2026-12-25: professional analytics on RoseCare.
+//
+// - GA4 active only when VITE_GA4_MEASUREMENT_ID is set; the official
+//   gtag snippet lives in __root.tsx <head> (dynamic injection never
+//   fires /g/collect — GrabnGear lesson, 2026-12-09).
+// - PostHog active only when VITE_POSTHOG_KEY is set (src/lib/posthog.ts).
+// - Clarity active only when VITE_CLARITY_PROJECT_ID is set
+//   (src/lib/clarity.ts).
+// Until a key is added in Vercel, that system is a safe no-op and no
+// third-party script loads, so the storefront stays exactly as fast.
+// Events carry only pack/order aggregates — never name, phone, email,
+// address, payment details or slip contents. Page URLs are sent without
+// query strings (track/success links carry the phone in the query).
+import { initPostHog, phCapture } from "@/lib/posthog";
+import { clarityTag, initClarity } from "@/lib/clarity";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -19,18 +32,27 @@ export function analyticsEnabled(): boolean {
 }
 
 export function initAnalytics(): void {
-  // The official gtag snippet in __root.tsx <head> loads the library and
-  // runs config. Do NOT inject the script here: dynamic injection loads
-  // gtag.js but no /g/collect request ever fires (GrabnGear, 2026-12-09).
+  // GA4: the official gtag snippet in __root.tsx <head> loads the
+  // library and runs config. Do NOT inject the script here.
+  initPostHog();
+  initClarity();
 }
 
 export function trackPageView(path: string): void {
-  if (!analyticsEnabled() || typeof window === "undefined") return;
+  if (typeof window === "undefined") return;
   initAnalytics();
-  window.gtag?.("event", "page_view", {
-    page_path: path,
-    page_location: window.location.href,
-    page_title: document.title,
+  const cleanPath = path.split("?")[0];
+  if (analyticsEnabled()) {
+    window.gtag?.("event", "page_view", {
+      page_path: cleanPath,
+      // Origin + path only — never the query string (phone rides there).
+      page_location: window.location.origin + cleanPath,
+      page_title: document.title,
+    });
+  }
+  phCapture("$pageview", {
+    $current_url: window.location.origin + cleanPath,
+    path: cleanPath,
   });
 }
 
@@ -41,31 +63,78 @@ export type AnalyticsItem = {
   quantity?: number;
 };
 
-function track(event: string, params: Record<string, unknown>): void {
+function gaTrack(event: string, params: Record<string, unknown>): void {
   if (!analyticsEnabled() || typeof window === "undefined") return;
-  initAnalytics();
   window.gtag?.("event", event, { currency: "PKR", ...params });
 }
 
+function itemProps(item: AnalyticsItem): Record<string, unknown> {
+  return {
+    pack_id: item.item_id,
+    pack_name: item.item_name,
+    price: item.price,
+    quantity: item.quantity ?? 1,
+    currency: "PKR",
+  };
+}
+
 export function trackViewItem(item: AnalyticsItem): void {
-  track("view_item", { value: item.price, items: [item] });
+  gaTrack("view_item", { value: item.price, items: [item] });
+  phCapture("product_viewed", { ...itemProps(item), value: item.price });
+  clarityTag("funnel_stage", "product_viewed");
+}
+
+/** Customer tapped a pack (Single/Double/Trio) to select it. */
+export function trackPackSelected(item: AnalyticsItem): void {
+  gaTrack("select_item", { items: [item] });
+  phCapture("pack_selected", itemProps(item));
 }
 
 export function trackAddToCart(item: AnalyticsItem): void {
-  track("add_to_cart", {
-    value: item.price * (item.quantity ?? 1),
-    items: [item],
-  });
+  const value = item.price * (item.quantity ?? 1);
+  gaTrack("add_to_cart", { value, items: [item] });
+  phCapture("add_to_cart", { ...itemProps(item), value });
+  clarityTag("funnel_stage", "add_to_cart");
 }
 
 export function trackBeginCheckout(item: AnalyticsItem, value: number): void {
-  track("begin_checkout", { value, items: [item] });
-}
-
-export function trackPurchase(orderNumber: string, value: number): void {
-  track("purchase", { transaction_id: orderNumber, value });
+  gaTrack("begin_checkout", { value, items: [item] });
+  phCapture("checkout_started", { ...itemProps(item), value });
+  clarityTag("funnel_stage", "checkout_started");
 }
 
 export function trackAddPaymentInfo(method: string, value: number): void {
-  track("add_payment_info", { payment_type: method, value });
+  gaTrack("add_payment_info", { payment_type: method, value });
+  phCapture("payment_method_selected", { payment_method: method, value, currency: "PKR" });
+  clarityTag("funnel_stage", "payment_method_selected");
+}
+
+/** Slip attached — event only, never the image, filename or contents. */
+export function trackSlipUploaded(method: string): void {
+  gaTrack("slip_uploaded", { payment_type: method });
+  phCapture("slip_uploaded", { payment_method: method });
+  clarityTag("funnel_stage", "slip_uploaded");
+}
+
+/** Checkout blocked/failed. Reason is a fixed code, never user input. */
+export function trackCheckoutFailed(reason: string, method?: string): void {
+  gaTrack("checkout_failed", { reason, payment_type: method });
+  phCapture("checkout_failed", { reason, payment_method: method });
+}
+
+export function trackPurchase(
+  orderNumber: string,
+  value: number,
+  extra?: { paymentMethod?: string; packName?: string },
+): void {
+  gaTrack("purchase", { transaction_id: orderNumber, value });
+  phCapture("purchase", {
+    order_id: orderNumber,
+    revenue: value,
+    value,
+    currency: "PKR",
+    payment_method: extra?.paymentMethod,
+    pack_name: extra?.packName,
+  });
+  clarityTag("funnel_stage", "purchase");
 }

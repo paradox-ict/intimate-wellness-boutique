@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useCart } from "@/lib/cart";
-import { trackAddToCart, trackViewItem } from "@/lib/analytics";
+import { trackAddToCart, trackPackSelected, trackViewItem } from "@/lib/analytics";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { formatPKR } from "@/lib/format";
 import { BENEFITS } from "@/components/store/landing/Benefits";
@@ -274,7 +274,14 @@ function ProductPage() {
                     >
                       <button
                         type="button"
-                        onClick={() => setSelected(b.id)}
+                        onClick={() => {
+                          setSelected(b.id);
+                          trackPackSelected({
+                            item_id: b.id,
+                            item_name: `Herbal Tightening Gel — ${b.name} pack`,
+                            price: b.price,
+                          });
+                        }}
                         className="flex w-full items-start justify-between gap-3 text-left"
                         aria-pressed={isSel}
                       >

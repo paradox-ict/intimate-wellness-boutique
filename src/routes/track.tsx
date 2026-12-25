@@ -137,7 +137,7 @@ function TrackPage() {
               Enter your order number and the mobile number you used at checkout.
             </p>
           </div>
-          <form
+          <form data-clarity-mask="true" data-ph-mask
             onSubmit={(e) => {
               e.preventDefault();
               run(orderNumber, phone);

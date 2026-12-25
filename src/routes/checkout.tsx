@@ -23,7 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
-import { trackAddPaymentInfo, trackBeginCheckout } from "@/lib/analytics";
+import {
+  trackAddPaymentInfo,
+  trackBeginCheckout,
+  trackCheckoutFailed,
+  trackSlipUploaded,
+} from "@/lib/analytics";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { placeOrder } from "@/lib/store.functions";
 import { computeTotals, formatPKR, formatPkPhoneDisplay, normalizePkPhone } from "@/lib/format";
@@ -154,6 +159,7 @@ function CheckoutPage() {
         return;
       }
       setProof({ ...c, name: file.name });
+      trackSlipUploaded(method);
       setErrors((er) => ({ ...er, payment: undefined }));
     } catch {
       toast.error("Couldn't read that image. Try a screenshot instead.");
@@ -189,6 +195,11 @@ function CheckoutPage() {
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) {
+      // Fixed reason codes only — never the customer's typed values.
+      trackCheckoutFailed(
+        e.payment ? "slip_missing" : e.phone ? "invalid_phone" : "validation",
+        method,
+      );
       toast.error("Please check the highlighted fields");
       const firstBad = document.querySelector<HTMLElement>("[aria-invalid='true']");
       firstBad?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -217,6 +228,7 @@ function CheckoutPage() {
         },
       });
       if (!res.ok) {
+        trackCheckoutFailed("server_rejected", method);
         toast.error(res.error);
         return;
       }
@@ -240,6 +252,7 @@ function CheckoutPage() {
       // empty (same pattern as the track deep-link).
       navigate({ to: "/order-success", search: { order: res.orderNumber, phone: res.phone } });
     } catch (err) {
+      trackCheckoutFailed("network_error", method);
       console.error(err);
       toast.error("Something went wrong. Please check your details and try again.");
     } finally {
@@ -372,6 +385,8 @@ function CheckoutPage() {
         <form
           onSubmit={onSubmit}
           noValidate
+          data-clarity-mask="true"
+          data-ph-mask
           className="mx-auto grid max-w-6xl gap-8 px-5 pb-32 pt-8 md:grid-cols-[1.3fr_1fr] md:px-8 md:pb-20 md:pt-12"
         >
           <div className="space-y-6">

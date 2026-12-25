@@ -123,7 +123,7 @@ function SuccessPage() {
     } catch {
       /* storage unavailable — still track once per mount */
     }
-    trackPurchase(orderNumber, order.total);
+    trackPurchase(orderNumber, order.total, { paymentMethod: order.paymentMethod });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderNumber, order?.total]);
 

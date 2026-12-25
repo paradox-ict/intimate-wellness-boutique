@@ -363,7 +363,7 @@ function AuthPage() {
           )}
 
           {step === "password" ? (
-            <form onSubmit={onPassword} className="mt-6 space-y-4">
+            <form onSubmit={onPassword} data-clarity-mask="true" data-ph-mask className="mt-6 space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="email">Admin email</Label>
                 <Input
@@ -412,7 +412,7 @@ function AuthPage() {
               </Button>
             </form>
           ) : (
-            <form onSubmit={onVerify} className="mt-6 space-y-4">
+            <form onSubmit={onVerify} data-clarity-mask="true" data-ph-mask className="mt-6 space-y-4">
               <div className="flex items-start gap-3 rounded-2xl bg-secondary/60 p-4">
                 <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <p className="text-sm text-muted-foreground">

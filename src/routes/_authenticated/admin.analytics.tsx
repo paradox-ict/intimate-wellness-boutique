@@ -5,6 +5,8 @@ import { BarChart3, Loader2, Package, Wallet } from "lucide-react";
 import { ordersQuery, type Order } from "@/lib/admin-queries";
 import { formatPKR } from "@/lib/format";
 import { analyticsEnabled } from "@/lib/analytics";
+import { isPostHogConfigured } from "@/lib/posthog";
+import { isClarityConfigured } from "@/lib/clarity";
 
 export const Route = createFileRoute("/_authenticated/admin/analytics")({
   component: AnalyticsPage,
@@ -75,6 +77,11 @@ function AnalyticsPage() {
       days,
       maxDay,
       avgOrder: list.length ? Math.round(sum(list) / list.length) : 0,
+      pendingShare: list.length
+        ? Math.round(
+            (list.filter((o) => o.status === "pending").length / list.length) * 100,
+          )
+        : 0,
     };
   }, [orders]);
 
@@ -174,11 +181,46 @@ function AnalyticsPage() {
             Average order value: <strong className="text-foreground">{formatPKR(stats.avgOrder)}</strong>
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Pending (unconfirmed) orders:{" "}
+            <strong className="text-foreground">{stats.pendingShare}%</strong> of all orders.
+            Checkout abandonment (started vs purchased) is measured in PostHog/GA4 funnels once
+            visitor data accumulates — it is not guessed here.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {analyticsEnabled()
               ? "Google Analytics is connected — visitor, traffic source and funnel data is in GA4 (view item, add to cart, begin checkout, purchase events are firing)."
               : "Google Analytics events (page views, view item, add to cart, begin checkout, purchase) are built in and will start recording as soon as the RoseCare GA4 measurement ID is added to the deployment. Until then, visitor numbers are not collected."}
           </p>
         </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+        <h2 className="text-lg font-medium">Analytics systems</h2>
+        <ul className="mt-3 space-y-2 text-sm">
+          {[
+            ["Google Analytics (GA4)", analyticsEnabled()],
+            ["PostHog (events, funnels, recordings)", isPostHogConfigured()],
+            ["Microsoft Clarity (heatmaps, recordings)", isClarityConfigured()],
+          ].map(([name, live]) => (
+            <li key={name as string} className="flex items-center justify-between gap-3">
+              <span>{name}</span>
+              <span
+                className={
+                  live
+                    ? "rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800"
+                    : "rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+                }
+              >
+                {live ? "Live" : "Waiting for key"}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Funnels: Visit → Product → Checkout → Purchase and Pack select → Checkout → Payment →
+          Purchase. Customer names, phone numbers, emails, addresses and payment details are
+          never sent to analytics; checkout forms are masked in recordings.
+        </p>
       </div>
     </div>
   );

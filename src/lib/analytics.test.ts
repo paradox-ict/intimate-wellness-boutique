@@ -26,4 +26,22 @@ describe("analytics wiring", () => {
     expect(read("src/routes/_authenticated/admin.tsx")).toContain("/admin/analytics");
     expect(fs.existsSync(path.join(process.cwd(), "src/routes/_authenticated/admin.analytics.tsx"))).toBe(true);
   });
+
+  it("PostHog + Clarity are env-gated, masked and wired", () => {
+    expect(read("src/lib/posthog.ts")).toContain("VITE_POSTHOG_KEY");
+    expect(read("src/lib/posthog.ts")).toContain("autocapture: false");
+    expect(read("src/lib/posthog.ts")).toContain("maskAllInputs: true");
+    expect(read("src/lib/clarity.ts")).toContain("VITE_CLARITY_PROJECT_ID");
+    expect(read("src/lib/clarity.ts")).toContain("clarity.ms/tag/");
+    expect(read("src/routes/checkout.tsx")).toContain("trackSlipUploaded");
+    expect(read("src/routes/checkout.tsx")).toContain("trackCheckoutFailed");
+    expect(read("src/routes/checkout.tsx")).toContain('data-clarity-mask="true"');
+    expect(read("src/routes/product.tsx")).toContain("trackPackSelected");
+    expect(read("src/routes/_authenticated/admin.analytics.tsx")).toContain(
+      "Analytics systems",
+    );
+    const csp = read("vercel.json");
+    expect(csp).toContain("us.i.posthog.com");
+    expect(csp).toContain("www.clarity.ms");
+  });
 });
