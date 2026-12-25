@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
-import { trackBeginCheckout } from "@/lib/analytics";
+import { trackAddPaymentInfo, trackBeginCheckout } from "@/lib/analytics";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { placeOrder } from "@/lib/store.functions";
 import { computeTotals, formatPKR, formatPkPhoneDisplay, normalizePkPhone } from "@/lib/format";
@@ -503,14 +503,14 @@ function CheckoutPage() {
               <div role="radiogroup" className="mt-6 grid gap-3 sm:grid-cols-2">
                 <PayOption
                   active={method === "cod"}
-                  onClick={() => setMethod("cod")}
+                  onClick={() => { setMethod("cod"); trackAddPaymentInfo("cod", totals?.total ?? 0); }}
                   icon={<Banknote className="h-5 w-5" />}
                   title="Cash on Delivery"
                   text="Rs 200 advance via Easypaisa, rest on delivery"
                 />
                 <PayOption
                   active={method === "easypaisa"}
-                  onClick={() => setMethod("easypaisa")}
+                  onClick={() => { setMethod("easypaisa"); trackAddPaymentInfo("easypaisa", totals?.total ?? 0); }}
                   icon={<img src="/images/easypaisa-mark.webp" alt="" width={96} height={96} decoding="async" className="h-8 w-8" />}
                   // The real Easypaisa mark carries its own colours (dark
                   // navy + green), so it sits on a white chip in both

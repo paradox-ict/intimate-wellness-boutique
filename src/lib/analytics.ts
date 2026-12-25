@@ -77,3 +77,7 @@ export function trackBeginCheckout(item: AnalyticsItem, value: number): void {
 export function trackPurchase(orderNumber: string, value: number): void {
   track("purchase", { transaction_id: orderNumber, value });
 }
+
+export function trackAddPaymentInfo(method: string, value: number): void {
+  track("add_payment_info", { payment_type: method, value });
+}
