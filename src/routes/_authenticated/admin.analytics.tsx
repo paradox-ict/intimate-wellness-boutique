@@ -40,13 +40,13 @@ const visitorStatsQuery = {
     return getVisitorStats({ data: { accessToken: token } });
   },
   staleTime: 0,
-  refetchInterval: 30_000,
+  refetchInterval: 15_000,
   refetchOnWindowFocus: true,
 };
 
 function AnalyticsPage() {
   const { data: orders, isLoading, error, dataUpdatedAt, isFetching, refetch } =
-    useQuery(ordersQuery);
+    useQuery({ ...ordersQuery, refetchInterval: 15_000 });
   const visitors = useQuery(visitorStatsQuery);
 
   const stats = useMemo(() => {
@@ -137,13 +137,13 @@ function AnalyticsPage() {
   const funnelMax = v?.configured ? Math.max(1, ...v.funnel.map((f) => f.count)) : 1;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 tabular-nums sm:space-y-6">
       <div>
         <h1 className="text-3xl font-light sm:text-4xl">Analytics</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            Live · refreshes every 30 seconds
+            Live · refreshes every 15 seconds
             {dataUpdatedAt
               ? ` · updated ${new Date(dataUpdatedAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", second: "2-digit" })}`
               : ""}
