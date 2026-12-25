@@ -68,9 +68,16 @@ export function initPostHog(): void {
             properties?: Record<string, unknown>;
           } | null) => {
             if (!event) return null;
-            const props = { ...(event.properties ?? {}) };
+            const props = event.properties ?? {};
             for (const k of Object.keys(props)) {
-              if (/password|otp|token|card|cvv|phone|email|address/i.test(k)) {
+              // Never delete PostHog's own $-props or the `token` prop
+              // (that IS the project key — deleting it drops every event,
+              // verified live 2026-12-25).
+              if (
+                !k.startsWith("$") &&
+                k !== "token" &&
+                /password|otp|token|card|cvv|phone|email|address/i.test(k)
+              ) {
                 delete props[k];
               } else if (
                 typeof props[k] === "string" &&
@@ -79,7 +86,8 @@ export function initPostHog(): void {
                 props[k] = (props[k] as string).split("?")[0];
               }
             }
-            return { ...event, properties: props };
+            event.properties = props;
+            return event;
           },
         });
         client = posthog;
