@@ -37,9 +37,15 @@ describe("analytics wiring", () => {
     expect(read("src/routes/checkout.tsx")).toContain("trackCheckoutFailed");
     expect(read("src/routes/checkout.tsx")).toContain('data-clarity-mask="true"');
     expect(read("src/routes/product.tsx")).toContain("trackPackSelected");
-    expect(read("src/routes/_authenticated/admin.analytics.tsx")).toContain(
-      "Analytics systems",
-    );
+    const dash = read("src/routes/_authenticated/admin.analytics.tsx");
+    expect(dash).toContain("What visitors are doing");
+    expect(dash).toContain("Where customers stop");
+    expect(dash).toContain("Latest visitor activity");
+    expect(dash).toContain("Tracking systems");
+    const vs = read("src/lib/visitor-stats.functions.ts");
+    expect(vs).toContain("POSTHOG_PERSONAL_API_KEY");
+    expect(vs).toContain("visitorsNow");
+    expect(vs).toContain("$geoip_country_name");
     const csp = read("vercel.json");
     expect(csp).toContain("us.i.posthog.com");
     expect(csp).toContain("www.clarity.ms");
