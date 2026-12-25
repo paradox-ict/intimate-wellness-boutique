@@ -56,7 +56,9 @@ export function esc(v: string | null | undefined): string {
     .replace(/'/g, "&#39;");
 }
 
-const LOGO_URL = `${SITE_URL}/images/rosecare-logo-email.png?v=2`;
+// Transparent PNG (no white box) — owner instruction; works on the light
+// email layout and in Gmail dark mode alike.
+const LOGO_URL = `${SITE_URL}/images/rosecare-logo-email-transparent.png?v=3`;
 const TRACK_URL = (orderNumber: string, phone: string) =>
   `${SITE_URL}/track?order=${encodeURIComponent(orderNumber)}&phone=${encodeURIComponent(phone)}`;
 
@@ -81,7 +83,7 @@ function layout(opts: { preheader: string; body: string }): string {
 <tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#fffdf9;border:1px solid #ead9ce;border-radius:18px;overflow:hidden;">
 <tr><td style="padding:28px 28px 8px;text-align:center;">
-<img src="${LOGO_URL}" alt="RoseCare" width="140" height="104" style="display:block;margin:0 auto;width:140px;height:auto;border:0;">
+<img src="${LOGO_URL}" alt="RoseCare" width="140" height="136" style="display:block;margin:0 auto;width:140px;height:auto;border:0;">
 <p style="margin:6px 0 0;font-size:12px;letter-spacing:3px;color:#9a8a93;">DISCREET INTIMATE CARE</p>
 </td></tr>
 <tr><td style="padding:12px 28px 8px;">${opts.body}</td></tr>

@@ -75,7 +75,8 @@ describe("RoseCare logo assets", () => {
     for (const name of [
       "rosecare-logo-white.png",
       "rosecare-logo-black.png",
-      "rosecare-logo-email.png",
+      "rosecare-logo-email-transparent.png",
+      "rosecare-logo-transparent.png",
     ]) {
       const buf = fs.readFileSync(path.join(repoRoot, "public", "images", name));
       expect(buf.length).toBeGreaterThan(1000);
@@ -93,9 +94,15 @@ describe("RoseCare logo assets", () => {
 
   it("the email logo is small enough to load fast", () => {
     const buf = fs.readFileSync(
-      path.join(repoRoot, "public", "images", "rosecare-logo-email.png"),
+      path.join(repoRoot, "public", "images", "rosecare-logo-email-transparent.png"),
     );
     expect(buf.length).toBeLessThan(120_000);
+    // Owner instruction: email logo must have NO background (transparent),
+    // so it never shows a white box in dark-mode mail clients. PNG colour
+    // type 3 (palette) / 6 (RGBA) with a tRNS chunk or alpha channel.
+    const colorType = buf[25];
+    expect([3, 4, 6]).toContain(colorType);
+    if (colorType === 3) expect(buf.includes(Buffer.from("tRNS"))).toBe(true);
   });
 
   it("the old watercolor rose-mark is gone from the repo", () => {
@@ -114,7 +121,9 @@ describe("RoseCare logo assets", () => {
   it("header uses the white mark, footer the black mark, email the transparent email lockup", () => {
     expect(read("src/components/store/Logo.tsx")).toContain("/images/rosecare-mark-white.webp");
     expect(read("src/components/store/Logo.tsx")).toContain("/images/rosecare-mark-black.webp");
-    expect(read("src/lib/email/templates.ts")).toContain("/images/rosecare-logo-email.png");
+    expect(read("src/lib/email/templates.ts")).toContain(
+      "/images/rosecare-logo-email-transparent.png",
+    );
     expect(read("src/routes/index.tsx")).toContain("/images/rosecare-logo-white.png");
   });
 
