@@ -1,12 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { BarChart3, Loader2, Package, RefreshCw, Wallet } from "lucide-react";
+import {
+  BarChart3,
+  ExternalLink,
+  Eye,
+  Filter,
+  Loader2,
+  Package,
+  RefreshCw,
+  ShoppingCart,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { ordersQuery, type Order } from "@/lib/admin-queries";
 import { formatPKR } from "@/lib/format";
 import { analyticsEnabled } from "@/lib/analytics";
 import { isPostHogConfigured } from "@/lib/posthog";
 import { isClarityConfigured } from "@/lib/clarity";
+import { supabase } from "@/integrations/supabase/client";
+import { getVisitorStats, type VisitorStats } from "@/lib/visitor-stats.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/analytics")({
   component: AnalyticsPage,
@@ -18,12 +31,27 @@ function isPaid(o: Order): boolean {
   return o.status === "delivered" || o.payment_status === "verified";
 }
 
+const visitorStatsQuery = {
+  queryKey: ["admin", "visitor-stats"],
+  queryFn: async (): Promise<VisitorStats> => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return { configured: false };
+    return getVisitorStats({ data: { accessToken: token } });
+  },
+  staleTime: 0,
+  refetchInterval: 30_000,
+  refetchOnWindowFocus: true,
+};
+
 function AnalyticsPage() {
   const { data: orders, isLoading, error, dataUpdatedAt, isFetching, refetch } =
     useQuery(ordersQuery);
+  const visitors = useQuery(visitorStatsQuery);
 
   const stats = useMemo(() => {
-    const list = (orders ?? []).filter((o) => o.status !== "cancelled");
+    const all = orders ?? [];
+    const list = all.filter((o) => o.status !== "cancelled");
     const now = Date.now();
     const inWindow = (ms: number) =>
       list.filter((o) => now - new Date(o.created_at).getTime() <= ms);
@@ -77,12 +105,9 @@ function AnalyticsPage() {
       byStatus: [...byStatus.entries()],
       days,
       maxDay,
+      recent: all.slice(0, 8),
       avgOrder: list.length ? Math.round(sum(list) / list.length) : 0,
-      pendingShare: list.length
-        ? Math.round(
-            (list.filter((o) => o.status === "pending").length / list.length) * 100,
-          )
-        : 0,
+      pending: list.filter((o) => o.status === "pending").length,
     };
   }, [orders]);
 
@@ -94,28 +119,41 @@ function AnalyticsPage() {
     );
   }
   if (error) {
-    return <p className="py-12 text-center text-sm text-destructive">Could not load analytics.</p>;
+    return (
+      <div className="py-12 text-center">
+        <p className="text-sm text-destructive">Could not load analytics.</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium"
+        >
+          <RefreshCw className="h-4 w-4" /> Try again
+        </button>
+      </div>
+    );
   }
 
+  const v = visitors.data;
+  const funnelMax = v?.configured ? Math.max(1, ...v.funnel.map((f) => f.count)) : 1;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-3xl font-light sm:text-4xl">Analytics</h1>
-        <p className="text-sm text-muted-foreground">
-          Orders and revenue from the store database. Cancelled orders are excluded; “paid” counts
-          delivered or payment-verified orders only.
-        </p>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            Live · auto-refreshes every 30 seconds
+            Live · refreshes every 30 seconds
             {dataUpdatedAt
-              ? ` · last updated ${new Date(dataUpdatedAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", second: "2-digit" })}`
+              ? ` · updated ${new Date(dataUpdatedAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", second: "2-digit" })}`
               : ""}
           </span>
           <button
             type="button"
-            onClick={() => void refetch()}
+            onClick={() => {
+              void refetch();
+              void visitors.refetch();
+            }}
             className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-3 py-1 font-medium text-foreground transition-colors hover:border-primary/40"
           >
             <RefreshCw className={isFetching ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
@@ -124,6 +162,120 @@ function AnalyticsPage() {
         </p>
       </div>
 
+      {/* Visitors + funnel (PostHog) */}
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+          <h2 className="flex items-center gap-2 text-lg font-medium">
+            <Users className="h-5 w-5 text-primary" /> Visitors
+          </h2>
+          {visitors.isLoading ? (
+            <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading visitor data…
+            </p>
+          ) : v?.configured ? (
+            <>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {[
+                  ["Visitors · 24h", v.visitors24h],
+                  ["Page views · 24h", v.pageviews24h],
+                  ["Visitors · 7 days", v.visitors7d],
+                  ["Page views · 7 days", v.pageviews7d],
+                ].map(([label, n]) => (
+                  <div key={label as string} className="rounded-2xl bg-muted/60 p-3">
+                    <p className="text-2xl font-light">{n as number}</p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                  </div>
+                ))}
+              </div>
+              {v.topPages.length > 0 && (
+                <ul className="mt-4 space-y-1.5 text-sm">
+                  {v.topPages.map((p) => (
+                    <li key={p.path} className="flex justify-between gap-3">
+                      <span className="min-w-0 truncate">{p.path}</span>
+                      <span className="text-muted-foreground">{p.views} views</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {v.sources.length > 0 && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Sources (7d): {v.sources.map((s) => `${s.source} ${s.visitors}`).join(" · ")}
+                </p>
+              )}
+            </>
+          ) : (
+            <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                Visitor tracking is <strong className="text-foreground">live on the store</strong>{" "}
+                (GA4, PostHog and Clarity are recording). Showing those numbers inside this
+                dashboard needs one server key that is not set yet — until then, open them
+                directly:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  ["PostHog", "https://us.posthog.com/project/844463"],
+                  ["Google Analytics", "https://analytics.google.com/"],
+                  ["Clarity recordings", "https://clarity.microsoft.com/projects/view/zyh1cxa8o8"],
+                ].map(([label, href]) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 py-2 font-medium text-foreground transition-colors hover:border-primary/40"
+                  >
+                    {label} <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+          <h2 className="flex items-center gap-2 text-lg font-medium">
+            <Filter className="h-5 w-5 text-primary" /> Customer funnel · 7 days
+          </h2>
+          {v?.configured ? (
+            <ul className="mt-4 space-y-2.5">
+              {v.funnel.map((f, i) => {
+                const prev = i === 0 ? f.count : (v.funnel[i - 1]?.count ?? 0);
+                const pct = prev > 0 ? Math.round((f.count / prev) * 100) : 0;
+                return (
+                  <li key={f.step}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span>{f.step}</span>
+                      <span className="text-muted-foreground">
+                        {f.count} people{i > 0 ? ` · ${pct}% of previous` : ""}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary/80 transition-all"
+                        style={{ width: `${Math.max(2, (f.count / funnelMax) * 100)}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              The funnel (visit → product → pack → checkout → payment → purchase) is being
+              recorded in PostHog and GA4 from 25 Dec. It will appear here once the dashboard
+              key is set; until then it is visible in PostHog under Funnels. No numbers are
+              guessed here.
+            </p>
+          )}
+          <p className="mt-4 text-sm text-muted-foreground">
+            Average order value:{" "}
+            <strong className="text-foreground">{formatPKR(stats.avgOrder)}</strong> · Pending
+            orders waiting: <strong className="text-foreground">{stats.pending}</strong>
+          </p>
+        </div>
+      </div>
+
+      {/* Orders windows */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.windows.map((w) => (
           <div key={w.label} className="rounded-3xl border border-border bg-card p-4 shadow-card">
@@ -155,6 +307,9 @@ function AnalyticsPage() {
             </div>
           ))}
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Cancelled orders excluded. “Paid” = delivered or payment-verified only.
+        </p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -164,11 +319,11 @@ function AnalyticsPage() {
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
             {stats.byPack.length === 0 && <li className="text-muted-foreground">No orders yet.</li>}
-            {stats.byPack.map(([name, v]) => (
+            {stats.byPack.map(([name, val]) => (
               <li key={name} className="flex justify-between gap-3">
                 <span>{name}</span>
                 <span className="text-muted-foreground">
-                  {v.orders} · {formatPKR(v.revenue)}
+                  {val.orders} · {formatPKR(val.revenue)}
                 </span>
               </li>
             ))}
@@ -191,37 +346,52 @@ function AnalyticsPage() {
                 <span className="text-muted-foreground">{n}</span>
               </li>
             ))}
+            {stats.byPayment.length === 0 && (
+              <li className="text-muted-foreground">No orders yet.</li>
+            )}
           </ul>
         </div>
         <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
-          <h2 className="text-lg font-medium">Visitors</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Average order value: <strong className="text-foreground">{formatPKR(stats.avgOrder)}</strong>
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Pending (unconfirmed) orders:{" "}
-            <strong className="text-foreground">{stats.pendingShare}%</strong> of all orders.
-            Checkout abandonment (started vs purchased) is measured in PostHog/GA4 funnels once
-            visitor data accumulates — it is not guessed here.
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {analyticsEnabled()
-              ? "Google Analytics is connected — visitor, traffic source and funnel data is in GA4 (view item, add to cart, begin checkout, purchase events are firing)."
-              : "Google Analytics events (page views, view item, add to cart, begin checkout, purchase) are built in and will start recording as soon as the RoseCare GA4 measurement ID is added to the deployment. Until then, visitor numbers are not collected."}
-          </p>
+          <h2 className="flex items-center gap-2 text-lg font-medium">
+            <ShoppingCart className="h-5 w-5 text-primary" /> Latest orders
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {stats.recent.length === 0 && (
+              <li className="text-muted-foreground">No orders yet.</li>
+            )}
+            {stats.recent.map((o) => (
+              <li key={o.id} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="font-medium">{o.order_number}</span>{" "}
+                  <span className="text-muted-foreground">
+                    {o.bundle_name} · {o.city}
+                  </span>
+                </span>
+                <span className="shrink-0 text-muted-foreground">
+                  {formatPKR(o.total)} · {o.status}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
-        <h2 className="text-lg font-medium">Analytics systems</h2>
+        <h2 className="flex items-center gap-2 text-lg font-medium">
+          <Eye className="h-5 w-5 text-primary" /> Analytics systems
+        </h2>
         <ul className="mt-3 space-y-2 text-sm">
-          {[
-            ["Google Analytics (GA4)", analyticsEnabled()],
-            ["PostHog (events, funnels, recordings)", isPostHogConfigured()],
-            ["Microsoft Clarity (heatmaps, recordings)", isClarityConfigured()],
-          ].map(([name, live]) => (
-            <li key={name as string} className="flex items-center justify-between gap-3">
-              <span>{name}</span>
+          {(
+            [
+              ["Google Analytics (GA4)", analyticsEnabled(), "https://analytics.google.com/"],
+              ["PostHog (events, funnels)", isPostHogConfigured(), "https://us.posthog.com/project/844463"],
+              ["Microsoft Clarity (heatmaps, recordings)", isClarityConfigured(), "https://clarity.microsoft.com/projects/view/zyh1cxa8o8"],
+            ] as const
+          ).map(([name, live, href]) => (
+            <li key={name} className="flex items-center justify-between gap-3">
+              <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-primary">
+                {name} <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+              </a>
               <span
                 className={
                   live
@@ -235,9 +405,8 @@ function AnalyticsPage() {
           ))}
         </ul>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Funnels: Visit → Product → Checkout → Purchase and Pack select → Checkout → Payment →
-          Purchase. Customer names, phone numbers, emails, addresses and payment details are
-          never sent to analytics; checkout forms are masked in recordings.
+          Customer names, phone numbers, emails, addresses and payment details are never sent
+          to analytics; checkout forms are masked in recordings.
         </p>
       </div>
     </div>
