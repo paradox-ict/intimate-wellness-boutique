@@ -14,6 +14,10 @@ const MEASUREMENT_ID =
     ? (import.meta.env?.["VITE_GA4_MEASUREMENT_ID"] as string | undefined)
     : undefined;
 
+export function analyticsEnabled(): boolean {
+  return !!MEASUREMENT_ID && /^G-[A-Z0-9]+$/i.test(MEASUREMENT_ID);
+}
+
 export function initAnalytics(): void {
   // The official gtag snippet in __root.tsx <head> loads the library and
   // runs config. Do NOT inject the script here: dynamic injection loads
