@@ -12,6 +12,7 @@ import { trackOrder } from "@/lib/store.functions";
 import { trackedToSuccessDetails } from "@/lib/success-details";
 import { copyText } from "@/lib/utils";
 import { WHATSAPP_URL } from "@/lib/whatsapp";
+import { trackPurchase } from "@/lib/analytics";
 
 type LastOrder = {
   orderNumber: string;
@@ -112,6 +113,19 @@ function SuccessPage() {
     fetched ??
     (orderNumber ? { orderNumber, total: 0, paymentMethod: "cod", phone: "" } : null);
   const hasDetails = !!(storedMatch ?? fetched);
+
+  useEffect(() => {
+    if (!orderNumber || !order || order.total <= 0) return;
+    const key = `rosecare-purchase-tracked-${orderNumber}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      /* storage unavailable — still track once per mount */
+    }
+    trackPurchase(orderNumber, order.total);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderNumber, order?.total]);
 
   // Every Track link on the page — header, mobile menu, footer — must carry
   // the order number, not just the main Track button. The phone rides along

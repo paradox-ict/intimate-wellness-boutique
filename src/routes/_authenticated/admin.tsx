@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, LogOut, Package, Settings2, ShoppingCart, ExternalLink } from "lucide-react";
+import { BarChart3, Loader2, LogOut, Package, Settings2, ShoppingCart, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminQuery } from "@/lib/admin-queries";
 import { Logo } from "@/components/store/Logo";
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const NAV = [
   { to: "/admin", label: "Orders", icon: ShoppingCart, exact: true },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3, exact: false },
   { to: "/admin/packs", label: "Packs & stock", icon: Package, exact: false },
   { to: "/admin/settings", label: "Settings", icon: Settings2, exact: false },
 ] as const;
@@ -101,7 +102,7 @@ function AdminLayout() {
       <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-6 md:pb-12">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-border bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
         {NAV.map((n) => (
           <Link
             key={n.to}

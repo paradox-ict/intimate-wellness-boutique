@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Banknote,
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
+import { trackBeginCheckout } from "@/lib/analytics";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { placeOrder } from "@/lib/store.functions";
 import { computeTotals, formatPKR, formatPkPhoneDisplay, normalizePkPhone } from "@/lib/format";
@@ -99,6 +100,21 @@ function CheckoutPage() {
     easypaisa: data.settings.easypaisa_delivery_fee,
   };
   const totals = bundle ? computeTotals(bundle, qty, fees, method) : null;
+
+  useEffect(() => {
+    if (bundle && totals) {
+      trackBeginCheckout(
+        {
+          item_id: bundle.id,
+          item_name: `Herbal Tightening Gel — ${bundle.name} pack`,
+          price: bundle.price,
+          quantity: qty,
+        },
+        totals.total,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bundle?.id]);
   const waNumber = data.settings.support_whatsapp.replace(/\D/g, "").replace(/^0/, "");
 
   const set =

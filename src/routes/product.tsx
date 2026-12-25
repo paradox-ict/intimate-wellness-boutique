@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Check, Expand, ShoppingBag, X } from "lucide-react";
@@ -12,6 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useCart } from "@/lib/cart";
+import { trackAddToCart, trackViewItem } from "@/lib/analytics";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { formatPKR } from "@/lib/format";
 import { BENEFITS } from "@/components/store/landing/Benefits";
@@ -99,6 +100,17 @@ function ProductPage() {
   const [lightbox, setLightbox] = useState(false);
 
   const bundle = data.bundles.find((b) => b.id === selected) ?? data.bundles[0];
+
+  useEffect(() => {
+    if (bundle) {
+      trackViewItem({
+        item_id: bundle.id,
+        item_name: `Herbal Tightening Gel — ${bundle.name} pack`,
+        price: bundle.price,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bundle?.id]);
   const freePack = data.bundles.find((b) => b.free_delivery);
   const trustItems = [
     "Discreet plain packaging",
@@ -130,6 +142,14 @@ function ProductPage() {
   };
 
   const buyNow = (id: string) => {
+    const b = data.bundles.find((x) => x.id === id);
+    if (b) {
+      trackAddToCart({
+        item_id: b.id,
+        item_name: `Herbal Tightening Gel — ${b.name} pack`,
+        price: b.price,
+      });
+    }
     buy(id);
     void navigate({ to: "/checkout" });
   };
@@ -299,7 +319,14 @@ function ProductPage() {
                         <Button
                           variant="line"
                           size="lg"
-                          onClick={() => add(b.id)}
+                          onClick={() => {
+                            trackAddToCart({
+                              item_id: b.id,
+                              item_name: `Herbal Tightening Gel — ${b.name} pack`,
+                              price: b.price,
+                            });
+                            add(b.id);
+                          }}
                           disabled={!data.settings.in_stock}
                         >
                           <ShoppingBag /> Add to Bag
