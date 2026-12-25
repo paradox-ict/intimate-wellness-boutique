@@ -173,13 +173,13 @@ function CheckoutPage() {
     if (citySel.custom && !citySel.province) e.province = "Please select your province";
     if (form.address.trim().length < 8) e.address = "Please enter your full address";
     // Both methods send money via Easypaisa up front — COD sends the Rs 200
-    // confirmation advance, Easypaisa sends the full total — so both need a
-    // transaction ID or a receipt screenshot.
-    if (!txnId.trim() && !proof)
+    // confirmation advance, Easypaisa sends the full total — so the payment
+    // screenshot/slip is mandatory for both. No slip, no order.
+    if (!proof)
       e.payment =
         method === "cod"
-          ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 200 advance"
-          : "Add your transaction ID or upload the receipt screenshot";
+          ? "Upload the Easypaisa payment screenshot for the Rs 200 advance — it is required"
+          : "Upload your Easypaisa payment screenshot — it is required";
     return e;
   };
 
@@ -443,6 +443,8 @@ function CheckoutPage() {
                     onBlur={validatePhone}
                     aria-invalid={!!errors.phone}
                     placeholder="03XX XXXXXXX"
+                    maxLength={12}
+                    pattern="03[0-9]{2} [0-9]{7}"
                     className="h-12 rounded-xl"
                   />
                 </Field>
@@ -625,7 +627,7 @@ function CheckoutPage() {
                     </div>
                     <p className="text-sm">
                       <span className="font-semibold">2.</span> Enter the transaction ID and/or
-                      upload your receipt screenshot:
+                      upload your payment screenshot (required):
                     </p>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Transaction ID (TID)">
@@ -643,9 +645,12 @@ function CheckoutPage() {
                       <Field label="Sent from number (optional)">
                         <Input
                           type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           value={sender}
-                          onChange={(e) => setSender(e.target.value)}
+                          onChange={(e) => setSender(formatPkPhoneDisplay(e.target.value))}
                           placeholder="03XX XXXXXXX"
+                          maxLength={12}
                           className="h-12 rounded-xl"
                         />
                       </Field>
@@ -687,9 +692,9 @@ function CheckoutPage() {
                         className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card px-4 py-6 text-sm transition-all hover:border-primary/50 hover:bg-secondary/40"
                       >
                         <ImageUp className="h-6 w-6 text-primary" />
-                        <span className="font-medium">Upload receipt screenshot</span>
+                        <span className="font-medium">Upload payment screenshot *</span>
                         <span className="text-xs text-muted-foreground">
-                          JPG or PNG · we'll verify it within a few hours
+                          Required · JPG, PNG or WEBP · we'll verify it within a few hours
                         </span>
                       </button>
                     )}

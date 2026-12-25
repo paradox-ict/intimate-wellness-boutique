@@ -10,6 +10,7 @@ const base = {
   address: "House 12, Street 3, Satellite Town",
   paymentMethod: "cod" as const,
   txnId: "3456789012",
+  proof: { base64: "aGVsbG8=", contentType: "image/png" },
 };
 
 describe("placeOrderSchema email (optional, GrabnGear-style checkout)", () => {
@@ -29,5 +30,22 @@ describe("placeOrderSchema email (optional, GrabnGear-style checkout)", () => {
 
   it("rejects a typed-but-invalid email", () => {
     expect(placeOrderSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
+  });
+});
+
+describe("placeOrderSchema payment slip (mandatory)", () => {
+  it("rejects COD advance order without payment screenshot", () => {
+    const { proof: _proof, ...noProof } = base;
+    expect(placeOrderSchema.safeParse(noProof).success).toBe(false);
+  });
+  it("rejects Easypaisa order without payment screenshot even with TID", () => {
+    const { proof: _proof, ...noProof } = base;
+    expect(
+      placeOrderSchema.safeParse({ ...noProof, paymentMethod: "easypaisa" }).success,
+    ).toBe(false);
+  });
+  it("rejects non-03 / short phone numbers", () => {
+    expect(placeOrderSchema.safeParse({ ...base, phone: "0300123456" }).success).toBe(false);
+    expect(placeOrderSchema.safeParse({ ...base, phone: "04001234567" }).success).toBe(false);
   });
 });

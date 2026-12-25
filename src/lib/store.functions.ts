@@ -179,16 +179,17 @@ export const placeOrderSchema = z
   })
   .superRefine((v, ctx) => {
     // BOTH payment methods send money via Easypaisa up front — COD sends the
-    // Rs 200 confirmation advance, Easypaisa sends the full total — so both
-    // need a transaction ID or a receipt screenshot to prove it.
-    if (!v.txnId && !v.proof) {
+    // Rs 200 confirmation advance, Easypaisa sends the full total — so the
+    // payment screenshot/slip is MANDATORY for both (owner rule 2026-12-25).
+    // A transaction ID alone is no longer enough.
+    if (!v.proof) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["txnId"],
+        path: ["proof"],
         message:
           v.paymentMethod === "cod"
-            ? "Add your Easypaisa transaction ID or a receipt screenshot for the Rs 200 advance"
-            : "Add your Easypaisa transaction ID or a receipt screenshot",
+            ? "Upload the Easypaisa payment screenshot for the Rs 200 advance — it is required"
+            : "Upload your Easypaisa payment screenshot — it is required",
       });
     }
     if (v.proof && !ALLOWED_PROOF_TYPES[v.proof.contentType]) {

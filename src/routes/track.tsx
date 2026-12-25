@@ -168,6 +168,9 @@ function TrackPage() {
                       setError("Enter a valid mobile number (03XX XXXXXXX)");
                   }}
                   placeholder="03XX XXXXXXX"
+                  maxLength={12}
+                  pattern="03[0-9]{2} [0-9]{7}"
+                  autoComplete="tel"
                   className="h-12 rounded-xl"
                 />
               </div>
