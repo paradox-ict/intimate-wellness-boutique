@@ -7,7 +7,7 @@ export type SuccessDetails = {
   phone: string;
   advanceDue: number;
   balanceDue: number;
-  /** True when the Rs 200 COD advance came off the pack price (free-delivery pack). */
+  /** True when the pack ships free (no delivery charge). */
   freeDelivery: boolean;
 };
 

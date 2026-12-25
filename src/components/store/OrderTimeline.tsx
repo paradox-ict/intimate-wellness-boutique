@@ -14,10 +14,9 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
   const lastNote = [...order.events]
     .reverse()
     .find((e) => e.note && e.note !== "Order placed")?.note;
-  // The delivery fee is 0 exactly on a free-delivery pack — the Rs 200 COD
-  // advance then comes off the pack price instead of being the delivery
-  // charge. advance_due / balance_due come from the server (trackOrder),
-  // so this component never derives money itself.
+  // COD has no advance (owner rule 2026-12-25): balance_due is the full
+  // total, paid in cash on delivery. Amounts come from the server
+  // (trackOrder), so this component never derives money itself.
   const freeDelivery = order.delivery_fee === 0;
 
   return (
@@ -51,10 +50,10 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
         </span>
       </div>
 
-      {/* Payment verification — for BOTH methods now. COD orders pay a Rs 200
-          Easypaisa advance to confirm, so they go through the same
-          verification as prepaid Easypaisa orders. */}
-      {order.payment_status !== "not_required" && (
+      {/* Payment status. COD has no advance, so there is nothing to
+          verify — the box shows the cash due on delivery. Easypaisa
+          orders show their verification state. */}
+      {(order.payment_method === "cod" || order.payment_status !== "not_required") && (
         <div
           className={cn(
             "rounded-2xl p-4 text-sm",
@@ -67,7 +66,7 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
         >
           <span className="font-semibold">
             {order.payment_method === "cod" ? (
-              `COD advance (${formatPKR(order.advance_due)}): `
+              "No advance — "
             ) : (
               <>
                 <img
@@ -79,14 +78,15 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
               </>
             )}
           </span>
-          {PAYMENT_STATUS_LABEL[order.payment_status]}
-          {order.payment_status === "pending_verification" &&
+          {order.payment_method !== "cod" && PAYMENT_STATUS_LABEL[order.payment_status]}
+          {order.payment_method !== "cod" &&
+            order.payment_status === "pending_verification" &&
             " — we usually confirm within a few hours."}
           {order.payment_method === "cod" && (
             <span className="mt-1 block">
-              Balance due on delivery: <strong>{formatPKR(order.balance_due)}</strong> (cash).
-              {freeDelivery &&
-                " Delivery was free on this pack — the advance came off your pack price."}
+              Pay on delivery: <strong>{formatPKR(order.balance_due)}</strong> (cash) — no
+              advance was taken.
+              {freeDelivery && " Delivery is free on this pack."}
             </span>
           )}
         </div>
@@ -187,20 +187,12 @@ export function OrderTimeline({ order }: { order: TrackedOrder }) {
           </dd>
         </div>
         {order.payment_method === "cod" ? (
-          <>
-            <div>
-              <dt className="text-xs text-muted-foreground">
-                {freeDelivery
-                  ? "Advance (deducted from pack price)"
-                  : "Advance paid now (Easypaisa)"}
-              </dt>
-              <dd className="font-medium">{formatPKR(order.advance_due)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Pay on delivery (cash)</dt>
-              <dd className="font-medium">{formatPKR(order.balance_due)}</dd>
-            </div>
-          </>
+          <div>
+            <dt className="text-xs text-muted-foreground">
+              Pay on delivery (cash) · no advance
+            </dt>
+            <dd className="font-medium">{formatPKR(order.balance_due)}</dd>
+          </div>
         ) : (
           <div>
             <dt className="text-xs text-muted-foreground">Paid now (Easypaisa)</dt>

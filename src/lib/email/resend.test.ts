@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 describe("orderRowToEmailData", () => {
-  it("defaults the COD advance to Rs 200 and passes the settings fee through when given", () => {
+  it("COD advance is always 0 (no advance since 2026-12-25)", () => {
     const row = {
       order_number: "SK-ABC123",
       customer_name: "Ayesha Khan",
@@ -93,9 +93,7 @@ describe("orderRowToEmailData", () => {
       tracking_number: null,
       created_at: "2026-11-15T12:00:00.000Z",
     } as unknown as OrderRow;
-    // Free-delivery order: delivery_fee is 0, but the advance is still 200.
-    expect(orderRowToEmailData(row).cod_advance).toBe(200);
-    expect(orderRowToEmailData(row, 500).cod_advance).toBe(500);
+    expect(orderRowToEmailData(row).cod_advance).toBe(0);
   });
 });
 

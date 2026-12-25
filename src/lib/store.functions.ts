@@ -178,18 +178,14 @@ export const placeOrderSchema = z
       .optional(),
   })
   .superRefine((v, ctx) => {
-    // BOTH payment methods send money via Easypaisa up front — COD sends the
-    // Rs 200 confirmation advance, Easypaisa sends the full total — so the
-    // payment screenshot/slip is MANDATORY for both (owner rule 2026-12-25).
-    // A transaction ID alone is no longer enough.
-    if (!v.proof) {
+    // Owner rule 2026-12-25: COD has NO advance — the customer pays the
+    // full total in cash on delivery, so no slip is asked for COD.
+    // Easypaisa is full payment up front, so its slip stays MANDATORY.
+    if (v.paymentMethod === "easypaisa" && !v.proof) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["proof"],
-        message:
-          v.paymentMethod === "cod"
-            ? "Upload the Easypaisa payment screenshot for the Rs 200 advance — it is required"
-            : "Upload your Easypaisa payment screenshot — it is required",
+        message: "Upload your Easypaisa payment screenshot — it is required",
       });
     }
     if (v.proof && !ALLOWED_PROOF_TYPES[v.proof.contentType]) {
@@ -285,6 +281,15 @@ export const placeOrder = createServerFn({ method: "POST" })
       };
     }
 
+    // COD has no advance to verify (owner rule 2026-12-25): mark payment
+    // not_required so admin/track never ask to verify a COD "advance".
+    if (data.paymentMethod === "cod") {
+      await supabaseAdmin
+        .from("orders")
+        .update({ payment_status: "not_required" })
+        .eq("order_number", rows[0].order_number);
+    }
+
     // Order placed — email the customer their receipt + tracking link and
     // alert the owner. FAIL-SOFT: email problems are logged and never fail
     // the order; the customer still gets their order number below.
@@ -335,7 +340,7 @@ export const placeOrder = createServerFn({ method: "POST" })
           "@/lib/email/resend"
         );
         await sendOrderPlacedEmails({
-          order: orderRowToEmailData(full, settings?.cod_delivery_fee ?? 200),
+          order: orderRowToEmailData(full),
           easypaisa: {
             accountName: settings?.easypaisa_account_name ?? "",
             accountNumber: settings?.easypaisa_number ?? "",
@@ -378,10 +383,9 @@ export type TrackedOrder = {
   subtotal: number;
   delivery_fee: number;
   total: number;
-  // Server-computed split, so the timeline never guesses: COD advance is
-  // always the COD fee (Rs 200) — on a free-delivery pack it comes off the
-  // pack price, so delivery_fee is 0 but the advance is still Rs 200 and
-  // the balance is total − 200. Easypaisa pays the full total up front.
+  // Server-computed split, so the timeline never guesses: COD has no
+  // advance (advance_due 0, balance is the full total paid in cash on
+  // delivery). Easypaisa pays the full total up front.
   advance_due: number;
   balance_due: number;
   city: string;
@@ -406,14 +410,8 @@ export const trackOrder = createServerFn({ method: "POST" })
       .eq("phone", data.phone)
       .maybeSingle();
     if (!order) return { order: null };
-    const { data: settings } = await supabaseAdmin
-      .from("store_settings")
-      .select("cod_delivery_fee")
-      .eq("id", 1)
-      .maybeSingle();
-    const codFee = settings?.cod_delivery_fee ?? 200;
-    const advance_due = order.payment_method === "cod" ? codFee : order.total;
-    const balance_due = order.payment_method === "cod" ? order.total - codFee : 0;
+    const advance_due = order.payment_method === "cod" ? 0 : order.total;
+    const balance_due = order.payment_method === "cod" ? order.total : 0;
     const { data: events } = await supabaseAdmin
       .from("order_events")
       .select("status,payment_status,note,created_at")

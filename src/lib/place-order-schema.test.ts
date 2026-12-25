@@ -33,10 +33,10 @@ describe("placeOrderSchema email (optional, GrabnGear-style checkout)", () => {
   });
 });
 
-describe("placeOrderSchema payment slip (mandatory)", () => {
-  it("rejects COD advance order without payment screenshot", () => {
+describe("placeOrderSchema payment slip", () => {
+  it("accepts COD order without payment screenshot (no advance)", () => {
     const { proof: _proof, ...noProof } = base;
-    expect(placeOrderSchema.safeParse(noProof).success).toBe(false);
+    expect(placeOrderSchema.safeParse(noProof).success).toBe(true);
   });
   it("rejects Easypaisa order without payment screenshot even with TID", () => {
     const { proof: _proof, ...noProof } = base;

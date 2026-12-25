@@ -26,14 +26,14 @@ describe("Pakistani phone numbers", () => {
 describe("Order totals", () => {
   const fees = { cod: 200, easypaisa: 200 };
 
-  it("COD Single: price + Rs 200 delivery, advance Rs 200, balance = product price", () => {
+  it("COD Single: price + Rs 200 delivery, no advance, full total on delivery", () => {
     expect(computeTotals({ price: 2950, pieces: 1, free_delivery: false }, 1, fees, "cod")).toEqual({
       subtotal: 2950,
       delivery: 200,
       total: 3150,
       pieces: 1,
-      advanceDue: 200,
-      balanceDue: 2950,
+      advanceDue: 0,
+      balanceDue: 3150,
     });
   });
   it("Easypaisa Single: price + Rs 200 delivery, full total due now, nothing on delivery", () => {
@@ -54,8 +54,8 @@ describe("Order totals", () => {
       delivery: 200,
       total: 11100,
       pieces: 4,
-      advanceDue: 200,
-      balanceDue: 10900,
+      advanceDue: 0,
+      balanceDue: 11100,
     });
   });
   it("Easypaisa Double: fee is Rs 200 even on a bigger pack", () => {
@@ -70,14 +70,14 @@ describe("Order totals", () => {
       balanceDue: 0,
     });
   });
-  it("COD Trio (free delivery): total stays the pack price, Rs 200 advance comes off it", () => {
+  it("COD Trio (free delivery): total is the pack price, no advance", () => {
     expect(computeTotals({ price: 7850, pieces: 3, free_delivery: true }, 1, fees, "cod")).toEqual({
       subtotal: 7850,
       delivery: 0,
       total: 7850,
       pieces: 3,
-      advanceDue: 200,
-      balanceDue: 7650,
+      advanceDue: 0,
+      balanceDue: 7850,
     });
   });
   it("Easypaisa Trio (free delivery): no delivery fee, full pack price due now", () => {
@@ -92,14 +92,14 @@ describe("Order totals", () => {
       balanceDue: 0,
     });
   });
-  it("COD Trio x2 (free delivery): advance stays Rs 200 per order, balance = total − 200", () => {
+  it("COD Trio x2 (free delivery): no advance, full total on delivery", () => {
     expect(computeTotals({ price: 7850, pieces: 3, free_delivery: true }, 2, fees, "cod")).toEqual({
       subtotal: 15700,
       delivery: 0,
       total: 15700,
       pieces: 6,
-      advanceDue: 200,
-      balanceDue: 15500,
+      advanceDue: 0,
+      balanceDue: 15700,
     });
   });
 });

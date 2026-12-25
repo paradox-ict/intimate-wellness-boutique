@@ -53,14 +53,12 @@ export type PaymentMethod = "cod" | "easypaisa";
  * Mirrors the server-side pricing in the place_order database function.
  * The delivery fee depends on how the customer pays, flat per order — and
  * on the bundle's free_delivery flag:
- * - Free-delivery pack (Trio): no delivery fee at all. COD still needs the
- *   Rs 200 Easypaisa advance to confirm, but it is DEDUCTED FROM THE PACK
- *   PRICE — the total stays the pack price, balance = total − 200.
- * - Other packs: COD total = price + Rs 200 (the Rs 200 IS the delivery
- *   charge, paid now via Easypaisa; balance = product price in cash on
- *   delivery); Easypaisa prepaid total = price + Rs 200, all due now.
- * Unified: COD advanceDue is always the COD fee (Rs 200), balanceDue =
- * total − advanceDue; Easypaisa advanceDue is the full total, balance 0.
+ * - COD (owner rule 2026-12-25): NO advance at all. The customer pays
+ *   the full total (pack price + delivery, or pack price only on a
+ *   free-delivery pack) in cash when the parcel arrives.
+ * - Easypaisa: full total paid up front, slip mandatory.
+ * Unified: COD advanceDue is 0, balanceDue is the full total;
+ * Easypaisa advanceDue is the full total, balance 0.
  */
 export function computeTotals(
   bundle: BundleForPricing,
@@ -76,10 +74,10 @@ export function computeTotals(
     delivery,
     total,
     pieces: bundle.pieces * quantity,
-    // Amount the customer must send via Easypaisa right now to confirm.
-    advanceDue: method === "cod" ? fees.cod : total,
-    // Amount left to pay in cash when the parcel arrives (COD only).
-    balanceDue: method === "cod" ? total - fees.cod : 0,
+    // Amount the customer must send via Easypaisa right now. COD: none.
+    advanceDue: method === "cod" ? 0 : total,
+    // Amount to pay in cash when the parcel arrives (COD: full total).
+    balanceDue: method === "cod" ? total : 0,
   };
 }
 

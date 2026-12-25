@@ -21,11 +21,8 @@ export type OrderEmailData = {
   delivery_fee: number;
   total: number;
   payment_method: "cod" | "easypaisa";
-  // The Rs 200 COD confirmation advance (the COD delivery fee from
-  // settings). It is NOT the same as delivery_fee: on a free-delivery pack
-  // delivery_fee is 0, but the advance is still Rs 200 — deducted from the
-  // pack price instead of added as a charge. Templates must use this for
-  // the advance and (total − cod_advance) for the COD balance.
+  // COD advance — always 0 since owner rule 2026-12-25 (no advance; the
+  // full total is paid in cash on delivery). Kept for shape compatibility.
   cod_advance: number;
   payment_status: string;
   status: string;
@@ -109,20 +106,13 @@ function button(url: string, label: string): string {
 
 function itemsTable(o: OrderEmailData): string {
   const isCod = o.payment_method === "cod";
-  // The delivery fee is 0 exactly when the pack ships free (place_order
-  // charges 0 for free_delivery bundles). The COD advance is still
-  // Rs 200 — it just comes off the pack price instead of being added.
   const free = o.delivery_fee === 0;
   const deliveryCell = free
     ? `<span style="font-weight:700;color:#3d7a5c;">Free</span>`
     : formatPKR(o.delivery_fee);
-  const advanceLabel = free ? "Advance (deducted from pack price)" : "Advance paid now (Easypaisa)";
-  const codBalance = o.total - o.cod_advance;
-  // Full price breakdown — the customer always sees what is due now and
-  // what (if anything) is still due on delivery.
+  // COD: no advance — the full total is paid in cash on delivery.
   const splitRows = isCod
-    ? `<tr><td style="padding:12px 16px;color:#7d6a72;">${advanceLabel}</td><td style="padding:12px 16px;text-align:right;white-space:nowrap;"><strong>${formatPKR(o.cod_advance)}</strong></td></tr>
-<tr><td style="padding:12px 16px;color:#7d6a72;">Pay on delivery (cash)</td><td style="padding:12px 16px;text-align:right;white-space:nowrap;"><strong>${formatPKR(codBalance)}</strong></td></tr>`
+    ? `<tr><td style="padding:12px 16px;color:#7d6a72;">Pay on delivery (cash) · no advance</td><td style="padding:12px 16px;text-align:right;white-space:nowrap;"><strong>${formatPKR(o.total)}</strong></td></tr>`
     : `<tr><td style="padding:12px 16px;color:#7d6a72;">Paid now (Easypaisa)</td><td style="padding:12px 16px;text-align:right;white-space:nowrap;"><strong>${formatPKR(o.total)}</strong></td></tr>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ead9ce;border-radius:12px;overflow:hidden;font-size:15px;">
 <tr><td style="padding:14px 16px;border-bottom:1px solid #ead9ce;"><strong>Herbal Tightening Gel</strong><br><span style="color:#7d6a72;font-size:13px;">${esc(o.bundle_name)} pack · ${o.bundle_pieces} applicator${o.bundle_pieces > 1 ? "s" : ""} × ${o.quantity}</span></td><td style="padding:14px 16px;border-bottom:1px solid #ead9ce;text-align:right;white-space:nowrap;">${formatPKR(o.subtotal)}</td></tr>
@@ -134,13 +124,9 @@ ${splitRows}
 
 function itemsText(o: OrderEmailData): string {
   const free = o.delivery_fee === 0;
-  const advanceLabel = free ? "Advance (deducted from pack price)" : "Advance paid now (Easypaisa)";
   const split =
     o.payment_method === "cod"
-      ? [
-          `${advanceLabel}: ${formatPKR(o.cod_advance)}`,
-          `Pay on delivery (cash): ${formatPKR(o.total - o.cod_advance)}`,
-        ]
+      ? [`Pay on delivery (cash) · no advance: ${formatPKR(o.total)}`]
       : [`Paid now (Easypaisa): ${formatPKR(o.total)}`];
   return [
     `Herbal Tightening Gel — ${o.bundle_name} pack (${o.bundle_pieces} applicators) x ${o.quantity}: ${formatPKR(o.subtotal)}`,
@@ -158,12 +144,14 @@ export function orderConfirmationEmail(
   o: OrderEmailData,
   easypaisa: EasypaisaDetails,
 ): BuiltEmail {
-  const subject = `We received your RoseCare order ${o.order_number} — verifying payment`;
+  const subject =
+    o.payment_method === "cod"
+      ? `We received your RoseCare order ${o.order_number} — pay on delivery`
+      : `We received your RoseCare order ${o.order_number} — verifying payment`;
   const trackUrl = TRACK_URL(o.order_number, o.phone);
   const date = orderDate(o.created_at);
 
   const free = o.delivery_fee === 0;
-  const codBalance = o.total - o.cod_advance;
 
   // Email version of the real Easypaisa lockup (white wordmark on a baked-in
   // dark-navy pill, transparent outside) — the dark-navy original is nearly
@@ -173,20 +161,9 @@ export function orderConfirmationEmail(
 
   const paymentHtml =
     o.payment_method === "cod"
-      ? free
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdf2f5;border:1px solid #f3c6d4;border-radius:12px;font-size:15px;"><tr><td style="padding:14px 16px;">
-${easypaisaLogo}
-<p style="margin:0 0 6px;"><strong>Payment:</strong> Cash on Delivery — first send the <strong>${formatPKR(o.cod_advance)} advance</strong> via Easypaisa to confirm your order. Delivery is <strong>free</strong> on this pack, so the advance comes off your pack price — it is not an extra charge:</p>
-<p style="margin:0;font-size:17px;"><strong>${esc(easypaisa.accountNumber)}</strong> · ${esc(easypaisa.accountName)}</p>
-${o.easypaisa_txn_id ? `<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">Transaction ID: ${esc(o.easypaisa_txn_id)}</p>` : ""}
-<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">Then pay only <strong>${formatPKR(codBalance)}</strong> in cash when your parcel arrives. We&apos;re verifying your advance now — you&apos;ll get another email as soon as it&apos;s confirmed.</p>
-</td></tr></table>`
-        : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdf2f5;border:1px solid #f3c6d4;border-radius:12px;font-size:15px;"><tr><td style="padding:14px 16px;">
-${easypaisaLogo}
-<p style="margin:0 0 6px;"><strong>Payment:</strong> Cash on Delivery — first send the <strong>${formatPKR(o.cod_advance)} delivery charge</strong> via Easypaisa to confirm your order:</p>
-<p style="margin:0;font-size:17px;"><strong>${esc(easypaisa.accountNumber)}</strong> · ${esc(easypaisa.accountName)}</p>
-${o.easypaisa_txn_id ? `<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">Transaction ID: ${esc(o.easypaisa_txn_id)}</p>` : ""}
-<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">Then pay only <strong>${formatPKR(codBalance)}</strong> in cash when your parcel arrives. We&apos;re verifying your advance now — you&apos;ll get another email as soon as it&apos;s confirmed.</p>
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdf2f5;border:1px solid #f3c6d4;border-radius:12px;font-size:15px;"><tr><td style="padding:14px 16px;">
+<p style="margin:0 0 6px;"><strong>Payment:</strong> Cash on Delivery — <strong>no advance</strong>. Pay <strong>${formatPKR(o.total)}</strong> in cash when your parcel arrives${free ? " (delivery is free on this pack)" : ""}.</p>
+<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">We&apos;ll call to confirm your order before dispatch.</p>
 </td></tr></table>`
       : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdf2f5;border:1px solid #f3c6d4;border-radius:12px;font-size:15px;"><tr><td style="padding:14px 16px;">
 ${easypaisaLogo}
@@ -198,15 +175,7 @@ ${o.easypaisa_txn_id ? `<p style="margin:8px 0 0;color:#7d6a72;font-size:13px;">
 
   const paymentText =
     o.payment_method === "cod"
-      ? [
-          free
-            ? `Payment: Cash on Delivery — first send the ${formatPKR(o.cod_advance)} advance via Easypaisa to ${easypaisa.accountNumber} (${easypaisa.accountName}) to confirm your order. Delivery is free on this pack, so the advance comes off your pack price — it is not an extra charge.`
-            : `Payment: Cash on Delivery — first send the ${formatPKR(o.cod_advance)} delivery charge via Easypaisa to ${easypaisa.accountNumber} (${easypaisa.accountName}) to confirm your order.`,
-          o.easypaisa_txn_id ? `Transaction ID: ${o.easypaisa_txn_id}` : "",
-          `Then pay only ${formatPKR(codBalance)} in cash when your parcel arrives. We're verifying your advance now — you'll get another email as soon as it's confirmed.`,
-        ]
-          .filter(Boolean)
-          .join("\n")
+      ? `Payment: Cash on Delivery — no advance. Pay ${formatPKR(o.total)} in cash when your parcel arrives${free ? " (delivery is free on this pack)" : ""}. We'll call to confirm your order before dispatch.`
       : [
           `Payment: Easypaisa — ${formatPKR(o.total)} to ${easypaisa.accountNumber} (${easypaisa.accountName}).`,
           o.easypaisa_txn_id ? `Transaction ID: ${o.easypaisa_txn_id}` : "",
@@ -227,7 +196,7 @@ ${itemsTable(o)}
 <p style="font-size:15px;line-height:1.6;margin:0;">${esc(o.customer_name)}<br>${esc(formatDisplayAddress(o.address, o.city))}<br>${esc(o.phone)}</p>
 <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;margin:22px 0 8px;">What happens next</h2>
 <ol style="font-size:15px;line-height:1.8;margin:0;padding-left:20px;">
-<li>${o.payment_method === "cod" ? `We verify your ${formatPKR(o.cod_advance)} Easypaisa advance and confirm your order, then pack it discreetly in a plain, unbranded box.` : "We confirm your order and pack it discreetly in a plain, unbranded box."}</li>
+<li>${o.payment_method === "cod" ? "We call to confirm your order, then pack it discreetly in a plain, unbranded box. You pay in cash when it arrives." : "We confirm your order and pack it discreetly in a plain, unbranded box."}</li>
 <li>Your parcel ships within 2–4 working days, anywhere in Pakistan.</li>
 <li>Track it any time with your order number and mobile number.</li>
 </ol>`;
@@ -250,7 +219,7 @@ ${itemsTable(o)}
     ``,
     `What happens next:`,
     o.payment_method === "cod"
-      ? `1. We verify your ${formatPKR(o.cod_advance)} Easypaisa advance and confirm your order, then pack it discreetly in a plain, unbranded box.`
+      ? `1. We call to confirm your order, then pack it discreetly in a plain, unbranded box. You pay in cash when it arrives.`
       : `1. We confirm your order and pack it discreetly in a plain, unbranded box.`,
     `2. Your parcel ships within 2–4 working days, anywhere in Pakistan.`,
     `3. Track it any time with your order number and mobile number.`,
@@ -275,7 +244,7 @@ const STATUS_COPY: Record<
     headline: "Your order is confirmed",
     message: (o) =>
       o.payment_method === "cod"
-        ? `Your ${formatPKR(o.cod_advance)} advance has been verified and your order is confirmed. We're packing it discreetly in a plain box, and it will be on its way soon. You'll pay ${formatPKR(o.total - o.cod_advance)} in cash when your parcel arrives.${o.delivery_fee === 0 ? " Delivery was free on this pack — the advance came off your pack price." : ""}`
+        ? `Your order is confirmed. We're packing it discreetly in a plain box, and it will be on its way soon. Please pay ${formatPKR(o.total)} in cash when your parcel arrives — no advance was taken.${o.delivery_fee === 0 ? " Delivery is free on this pack." : ""}`
         : "Your payment has been verified and your order is confirmed. We're packing it discreetly in a plain box, and it will be on its way soon.",
   },
   processing: {
@@ -300,9 +269,7 @@ const STATUS_COPY: Record<
     subject: (o) => `There's an issue with your RoseCare payment (${o.order_number})`,
     headline: "We couldn't verify your payment",
     message: (o) =>
-      o.payment_method === "cod"
-        ? `We checked the ${formatPKR(o.cod_advance)} advance for your order, but we couldn't verify it, so the order was cancelled. Please check your transaction details and try again — or message us on WhatsApp and we'll help you sort it out.`
-        : "We checked the payment for your order, but we couldn't verify it, so the order was cancelled. Please check your transaction details and try again — or message us on WhatsApp and we'll help you sort it out.",
+      "We checked the payment for your order, but we couldn't verify it, so the order was cancelled. Please check your transaction details and try again — or message us on WhatsApp and we'll help you sort it out.",
   },
   cancelled: {
     subject: (o) => `Your RoseCare order ${o.order_number} has been cancelled`,
@@ -335,7 +302,7 @@ export function orderStatusEmail(o: OrderEmailData, kind: StatusKind): BuiltEmai
 <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.3;margin:8px 0 4px;font-weight:600;">${esc(copy.headline)}</h1>
 <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">Hi ${esc(firstName(o.customer_name))},</p>
 <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">${esc(copy.message(o))}</p>
-<p style="font-size:15px;margin:0;">Order <strong>${esc(o.order_number)}</strong> · ${esc(o.bundle_name)} pack × ${o.quantity} · ${formatPKR(o.total)}${o.payment_method === "cod" ? ` · Pay on delivery ${formatPKR(o.total - o.cod_advance)}` : ""}</p>
+<p style="font-size:15px;margin:0;">Order <strong>${esc(o.order_number)}</strong> · ${esc(o.bundle_name)} pack × ${o.quantity} · ${formatPKR(o.total)}${o.payment_method === "cod" ? ` · Pay on delivery ${formatPKR(o.total)}` : ""}</p>
 ${extraHtml}
 ${button(trackUrl, "Track your order")}`;
 
@@ -347,7 +314,7 @@ ${button(trackUrl, "Track your order")}`;
     copy.message(o),
     extraText,
     ``,
-    `Order ${o.order_number} · ${o.bundle_name} pack x ${o.quantity} · ${formatPKR(o.total)}${o.payment_method === "cod" ? ` · Pay on delivery ${formatPKR(o.total - o.cod_advance)}` : ""}`,
+    `Order ${o.order_number} · ${o.bundle_name} pack x ${o.quantity} · ${formatPKR(o.total)}${o.payment_method === "cod" ? ` · Pay on delivery ${formatPKR(o.total)}` : ""}`,
     ``,
     `Track your order: ${trackUrl}`,
     ``,
@@ -372,23 +339,14 @@ export function ownerNewOrderEmail(
 
   const paymentHtml =
     o.payment_method === "cod"
-      ? `<p style="font-size:15px;line-height:1.6;margin:0 0 6px;"><strong>Cash on Delivery</strong> — ${formatPKR(o.cod_advance)} advance via Easypaisa (verify it below)${o.delivery_fee === 0 ? " — delivery is free on this pack, so the advance comes off the pack price" : ""}, then collect ${formatPKR(o.total - o.cod_advance)} in cash when the parcel arrives.</p>
-<p style="font-size:15px;line-height:1.6;margin:0;">Transaction ID: <strong>${esc(o.easypaisa_txn_id ?? "—")}</strong><br>Sent from: ${esc(o.easypaisa_sender_number ?? "—")}</p>
-<p style="font-size:15px;line-height:1.6;margin:10px 0 0;">${o.payment_proof_path ? "Receipt screenshot uploaded — view it in the admin panel." : "No receipt screenshot — verify with the transaction ID."}</p>`
+      ? `<p style="font-size:15px;line-height:1.6;margin:0 0 6px;"><strong>Cash on Delivery</strong> — no advance. Collect <strong>${formatPKR(o.total)}</strong> in cash when the parcel arrives${o.delivery_fee === 0 ? " (delivery free on this pack)" : ""}. Call the customer to confirm before dispatch.</p>`
       : `<p style="font-size:15px;line-height:1.6;margin:0 0 6px;"><strong>Easypaisa</strong> — ${formatPKR(o.total)} to ${esc(easypaisa.accountNumber)} (${esc(easypaisa.accountName)}).</p>
 <p style="font-size:15px;line-height:1.6;margin:0;">Transaction ID: <strong>${esc(o.easypaisa_txn_id ?? "—")}</strong><br>Sent from: ${esc(o.easypaisa_sender_number ?? "—")}</p>
 <p style="font-size:15px;line-height:1.6;margin:10px 0 0;">${o.payment_proof_path ? "Receipt screenshot uploaded — view it in the admin panel." : "No receipt screenshot — verify with the transaction ID."}</p>`;
 
   const paymentText =
     o.payment_method === "cod"
-      ? [
-          `Cash on Delivery — ${formatPKR(o.cod_advance)} advance via Easypaisa (verify it below)${o.delivery_fee === 0 ? " — delivery is free on this pack, so the advance comes off the pack price" : ""}, then collect ${formatPKR(o.total - o.cod_advance)} in cash when the parcel arrives.`,
-          `Transaction ID: ${o.easypaisa_txn_id ?? "—"}`,
-          `Sent from: ${o.easypaisa_sender_number ?? "—"}`,
-          o.payment_proof_path
-            ? "Receipt screenshot uploaded — view it in the admin panel."
-            : "No receipt screenshot — verify with the transaction ID.",
-        ].join("\n")
+      ? `Cash on Delivery — no advance. Collect ${formatPKR(o.total)} in cash when the parcel arrives${o.delivery_fee === 0 ? " (delivery free on this pack)" : ""}. Call the customer to confirm before dispatch.`
       : [
           `Easypaisa — ${formatPKR(o.total)} to ${easypaisa.accountNumber} (${easypaisa.accountName}).`,
           `Transaction ID: ${o.easypaisa_txn_id ?? "—"}`,

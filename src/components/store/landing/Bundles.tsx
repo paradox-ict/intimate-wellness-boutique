@@ -35,7 +35,7 @@ export function Bundles() {
               Save more with a <em className="text-brand">full cycle</em>
             </>
           }
-          intro="Every pack ships in plain, unbranded packaging. COD with a Rs 200 Easypaisa advance, or pay in full via Easypaisa."
+          intro="Every pack ships in plain, unbranded packaging. Cash on Delivery with no advance, or pay in full via Easypaisa."
         />
 
         {settings.low_stock && (
@@ -72,7 +72,7 @@ export function Bundles() {
                   )}
                 >
                   {b.badge && (
-                    <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-glow">
+                    <span className="absolute -top-3 left-6 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-glow">
                       <Sparkles className="h-3 w-3" /> {b.badge}
                     </span>
                   )}
@@ -130,8 +130,8 @@ export function Bundles() {
                     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
                       <Truck className="h-3 w-3" />{" "}
                       {b.free_delivery
-                        ? "Free delivery · Rs 200 off pack price"
-                        : "Delivery Rs 200 · Rs 200 COD advance"}
+                        ? "Free delivery · no advance on COD"
+                        : "Delivery Rs 200 · no advance on COD"}
                     </span>
                   </div>
                   {/* Direct Buy Now on every card — buys this bundle straight

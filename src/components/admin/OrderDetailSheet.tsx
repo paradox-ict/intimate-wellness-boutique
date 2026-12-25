@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Copy, ExternalLink, Loader2, MapPin, Phone, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyOrderStatus } from "@/lib/store.functions";
-import { orderEventsQuery, adminSettingsQuery, type Order } from "@/lib/admin-queries";
+import { orderEventsQuery, type Order } from "@/lib/admin-queries";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, formatDisplayAddress, formatPKR } from "@/lib/format";
 import { copyText } from "@/lib/utils";
 import {
@@ -48,18 +48,12 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState<null | "save" | "approve" | "reject">(null);
   const events = useQuery({ ...orderEventsQuery(order?.id ?? ""), enabled: !!order });
-  // The COD fee from settings (Rs 200). The advance is NOT the delivery
-  // fee: on a free-delivery pack delivery_fee is 0, but the advance is
-  // still Rs 200 — deducted from the pack price — and the balance is
-  // total − 200.
-  const { data: settings } = useQuery(adminSettingsQuery);
-  const codFee = settings?.cod_delivery_fee ?? 200;
-  // These run before the `if (!order)` guard below, so they use optional
-  // chaining — they're only rendered once an order is present.
+  // COD has no advance (owner rule 2026-12-25): collect the full total
+  // in cash on delivery. These run before the `if (!order)` guard below,
+  // so they use optional chaining.
   const isCod = order?.payment_method === "cod";
   const freeDelivery = (order?.delivery_fee ?? 0) === 0;
-  const advanceDue = isCod ? codFee : (order?.total ?? 0);
-  const balanceDue = isCod ? (order?.total ?? 0) - codFee : 0;
+  const balanceDue = isCod ? (order?.total ?? 0) : 0;
 
   useEffect(() => {
     if (!order) return;
@@ -233,20 +227,10 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
               <span>{freeDelivery ? "Free" : formatPKR(order.delivery_fee)}</span>
             </div>
             {order.payment_method === "cod" && (
-              <>
-                <div className="mt-1 flex justify-between text-sm text-muted-foreground">
-                  <span>
-                    {freeDelivery
-                      ? "Advance (deducted from pack price)"
-                      : "Advance paid (Easypaisa)"}
-                  </span>
-                  <span>{formatPKR(advanceDue)}</span>
-                </div>
-                <div className="mt-1 flex justify-between text-sm text-muted-foreground">
-                  <span>Balance on delivery (cash)</span>
-                  <span>{formatPKR(balanceDue)}</span>
-                </div>
-              </>
+              <div className="mt-1 flex justify-between text-sm text-muted-foreground">
+                <span>Collect on delivery (cash) · no advance</span>
+                <span>{formatPKR(balanceDue)}</span>
+              </div>
             )}
             <div className="mt-3 flex justify-between border-t border-border pt-3 font-semibold">
               <span>Total · {order.total_pieces} applicators</span>
@@ -254,13 +238,12 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
             </div>
           </section>
 
-          {/* Both methods send money via Easypaisa up front — COD sends the
-              Rs 200 advance, Easypaisa sends the full total — so both get a
-              payment section with the amount to verify. */}
+          {/* COD: no advance, nothing to verify — just collect the full
+              total in cash. Easypaisa: verify the full payment + slip. */}
           <section className="rounded-2xl border-2 border-primary/20 bg-card p-5">
             <h3 className="flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               <img src="/images/easypaisa-mark.webp" alt="" className="h-5 w-5 shrink-0" />
-              {order.payment_method === "cod" ? "COD advance (Easypaisa)" : "Easypaisa payment"}
+              {order.payment_method === "cod" ? "Cash on Delivery" : "Easypaisa payment"}
             </h3>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <div>
@@ -284,26 +267,16 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">
-                  {order.payment_method === "cod"
-                    ? freeDelivery
-                      ? "Advance (deducted from price)"
-                      : "Advance expected"
-                    : "Expected amount"}
+                  {order.payment_method === "cod" ? "Collect on delivery" : "Expected amount"}
                 </dt>
                 <dd className="font-semibold text-primary">
-                  {formatPKR(order.payment_method === "cod" ? advanceDue : order.total)}
+                  {formatPKR(order.total)}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Status</dt>
                 <dd>{PAYMENT_STATUS_LABEL[order.payment_status]}</dd>
               </div>
-              {order.payment_method === "cod" && (
-                <div>
-                  <dt className="text-xs text-muted-foreground">Balance on delivery (cash)</dt>
-                  <dd className="font-semibold">{formatPKR(balanceDue)}</dd>
-                </div>
-              )}
             </dl>
               {order.payment_proof_path && (
                 <div className="mt-4">
@@ -333,10 +306,10 @@ export function OrderDetailSheet({ order, onClose }: { order: Order | null; onCl
               )}
               {!order.payment_proof_path && (
                 <p className="mt-4 rounded-xl bg-muted p-3 text-xs text-muted-foreground">
-                  No receipt screenshot — verify using the transaction ID.
+                  {order.payment_method === "cod" ? "No advance taken — collect the full total in cash on delivery." : "No receipt screenshot — verify using the transaction ID."}
                 </p>
               )}
-              {order.payment_status === "pending_verification" && (
+              {order.payment_method !== "cod" && order.payment_status === "pending_verification" && (
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <Button variant="hero" size="lg" onClick={approve} disabled={!!saving}>
                     {saving === "approve" ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}

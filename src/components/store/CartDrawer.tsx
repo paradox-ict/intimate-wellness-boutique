@@ -124,8 +124,8 @@ export function CartDrawer() {
                   </dt>
                   <dd className="text-right text-xs leading-5 tabular-nums">
                     {bundle.free_delivery
-                      ? "Free · Rs 200 advance off pack price"
-                      : "Rs 200 Easypaisa · Rs 200 COD"}
+                      ? "Free · no advance on COD"
+                      : "Rs 200 · no advance on COD"}
                   </dd>
                 </div>
                 <div className="flex justify-between pt-2 text-base font-semibold">

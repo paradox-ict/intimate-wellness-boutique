@@ -27,7 +27,13 @@ export const ordersQuery = queryOptions({
     if (error) throw error;
     return data;
   },
+  // Realtime dashboard: always fresh from the DB, auto-refresh every
+  // 30s while the tab is visible (React Query pauses intervals in
+  // hidden tabs by default), and refetch on focus/mount.
+  staleTime: 0,
   refetchInterval: 30_000,
+  refetchOnWindowFocus: true,
+  refetchOnMount: true,
 });
 
 export const orderEventsQuery = (orderId: string) =>

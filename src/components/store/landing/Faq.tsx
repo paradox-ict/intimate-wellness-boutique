@@ -26,19 +26,15 @@ export const FAQS = [
   },
   {
     q: "How does Easypaisa payment work?",
-    a: "At checkout choose Easypaisa and send the full total — product price plus Rs 200 delivery (delivery is free on the Trio pack, so you pay just the pack price) — to our Easypaisa account, then enter your transaction ID and/or upload the receipt screenshot. We verify and confirm your order, usually within a few hours.",
+    a: "At checkout choose Easypaisa and send the full total — product price plus Rs 200 delivery (delivery is free on the Double and Trio packs, so you pay just the pack price) — to our Easypaisa account, then enter your transaction ID and/or upload the receipt screenshot. We verify and confirm your order, usually within a few hours.",
   },
   {
     q: "Can I pay on delivery?",
-    a: "Yes. Cash on Delivery is available all over Pakistan. To confirm your order, first send a Rs 200 advance via Easypaisa — on most packs this Rs 200 is the delivery charge itself; on the Trio pack (free delivery) it comes off the pack price instead. Then pay the rest in cash when your parcel arrives.",
-  },
-  {
-    q: "Why do I pay Rs 200 in advance for COD?",
-    a: "The Rs 200 is a confirmation advance — it proves the order is genuine, so we can pack and dispatch it. It is never an extra fee: on most packs it IS the delivery charge, and on the Trio pack (free delivery) it comes off the pack price, so your total stays Rs 7,850. You only ever pay the rest in cash when your parcel arrives, and your order is confirmed only after we verify the advance.",
+    a: "Yes. Cash on Delivery is available all over Pakistan with no advance at all — you pay the full total (pack price plus Rs 200 delivery, or just the pack price on free-delivery packs) in cash when your parcel arrives. We call to confirm your order before dispatch.",
   },
   {
     q: "Is delivery really free on Trio?",
-    a: "Yes — the Trio pack ships free, with no delivery charge at all. The Rs 200 advance still applies (every COD order needs it to confirm), but it comes off the pack price, so you still pay Rs 7,850 total: Rs 200 now via Easypaisa, and Rs 7,650 in cash on delivery.",
+    a: "Yes — the Trio pack ships free, with no delivery charge at all. On Cash on Delivery you pay Rs 7,850 in cash when your parcel arrives, with no advance. The Double pack also ships free.",
   },
   {
     q: "How long does delivery take?",

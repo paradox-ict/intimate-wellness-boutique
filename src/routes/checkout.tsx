@@ -178,14 +178,10 @@ function CheckoutPage() {
       e.city = citySel.custom ? "Please type your city" : "Please select your city";
     if (citySel.custom && !citySel.province) e.province = "Please select your province";
     if (form.address.trim().length < 8) e.address = "Please enter your full address";
-    // Both methods send money via Easypaisa up front — COD sends the Rs 200
-    // confirmation advance, Easypaisa sends the full total — so the payment
-    // screenshot/slip is mandatory for both. No slip, no order.
-    if (!proof)
-      e.payment =
-        method === "cod"
-          ? "Upload the Easypaisa payment screenshot for the Rs 200 advance — it is required"
-          : "Upload your Easypaisa payment screenshot — it is required";
+    // Owner rule 2026-12-25: COD has NO advance — full total in cash on
+    // delivery, no slip. Easypaisa is full payment up front, slip mandatory.
+    if (method === "easypaisa" && !proof)
+      e.payment = "Upload your Easypaisa payment screenshot — it is required";
     return e;
   };
 
@@ -232,10 +228,9 @@ function CheckoutPage() {
         toast.error(res.error);
         return;
       }
-      // The success page's breakdown (advance now / balance on delivery)
-      // comes from the same totals shown here — the server is the source of
-      // truth for the charge, these are display only. freeDelivery tells
-      // the success page the advance came off the pack price.
+      // The success page's breakdown comes from the same totals shown
+      // here — the server is the source of truth for the charge, these
+      // are display only.
       sessionStorage.setItem(
         "sukoon-last-order",
         JSON.stringify({
@@ -344,22 +339,14 @@ function CheckoutPage() {
           <dd className="font-display tabular-nums">{formatPKR(totals.total)}</dd>
         </div>
         {method === "cod" && (
-          <>
-            <div className="flex justify-between gap-3 text-sm">
-              <dt className="min-w-0 text-muted-foreground">
-                Pay now (Easypaisa advance{bundle.free_delivery ? " · off pack price" : ""})
-              </dt>
-              <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums">
-                {formatPKR(totals.advanceDue)}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-3 text-sm">
-              <dt className="min-w-0 text-muted-foreground">Pay on delivery</dt>
-              <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums">
-                {formatPKR(totals.balanceDue)}
-              </dd>
-            </div>
-          </>
+          <div className="flex justify-between gap-3 text-sm">
+            <dt className="min-w-0 text-muted-foreground">
+              Pay on delivery (cash) · no advance
+            </dt>
+            <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums">
+              {formatPKR(totals.balanceDue)}
+            </dd>
+          </div>
         )}
       </dl>
       <div className="space-y-2 rounded-2xl bg-muted p-4 text-xs text-muted-foreground">
@@ -521,7 +508,7 @@ function CheckoutPage() {
                   onClick={() => { setMethod("cod"); trackAddPaymentInfo("cod", totals?.total ?? 0); }}
                   icon={<Banknote className="h-5 w-5" />}
                   title="Cash on Delivery"
-                  text="Rs 200 advance via Easypaisa, rest on delivery"
+                  text="No advance — pay the full total in cash on delivery"
                 />
                 <PayOption
                   active={method === "easypaisa"}
@@ -536,44 +523,26 @@ function CheckoutPage() {
                 />
               </div>
 
-              {/* Why we ask for money up front — a real explanation card, not
-                  fine print. COD always needs a Rs 200 Easypaisa advance to
-                  confirm; on a free-delivery pack it comes off the pack
-                  price, on other packs it IS the delivery charge. */}
+              {/* Owner rule 2026-12-25: COD has NO advance — the customer
+                  pays the full total in cash when the parcel arrives.
+                  Easypaisa is full payment up front with a mandatory slip. */}
               <div className="mt-6 rounded-2xl border-2 border-primary/25 bg-secondary/50 p-5">
                 <p className="flex items-center gap-2 font-semibold">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
-                  {method === "cod" ? "About the Rs 200 advance" : "About paying in full now"}
+                  {method === "cod" ? "No advance — pay on delivery" : "About paying in full now"}
                 </p>
                 {method === "cod" ? (
-                  bundle.free_delivery ? (
-                    <div className="mt-2 space-y-1.5 text-sm leading-relaxed">
-                      <p>
-                        Delivery is <strong>free</strong> on the {bundle.name} pack — so the{" "}
-                        {formatPKR(totals.advanceDue)} advance{" "}
-                        <strong>comes off your pack price</strong>. It is not an extra charge:
-                        your total stays {formatPKR(totals.total)}.
-                      </p>
-                      <p>
-                        Send {formatPKR(totals.advanceDue)} now via Easypaisa to confirm your
-                        order. Your order is confirmed only after we verify the advance — then
-                        you pay {formatPKR(totals.balanceDue)} in cash when your parcel
-                        arrives.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-2 space-y-1.5 text-sm leading-relaxed">
-                      <p>
-                        The {formatPKR(totals.advanceDue)} <strong>is your delivery charge</strong>{" "}
-                        — not an extra fee. Send it now via Easypaisa to confirm your order.
-                      </p>
-                      <p>
-                        Your order is confirmed only after we verify the advance — then you
-                        pay only the product price, {formatPKR(totals.balanceDue)}, in cash
-                        when your parcel arrives.
-                      </p>
-                    </div>
-                  )
+                  <div className="mt-2 space-y-1.5 text-sm leading-relaxed">
+                    <p>
+                      Nothing to pay now. When your parcel arrives, pay the full total —{" "}
+                      <strong>{formatPKR(totals.total)}</strong>
+                      {bundle.free_delivery
+                        ? " (delivery is free on this pack)"
+                        : " (pack price + Rs 200 delivery)"}{" "}
+                      — in cash to the rider.
+                    </p>
+                    <p>We&apos;ll call to confirm your order before dispatch.</p>
+                  </div>
                 ) : (
                   <div className="mt-2 space-y-1.5 text-sm leading-relaxed">
                     <p>
@@ -591,9 +560,9 @@ function CheckoutPage() {
                 )}
               </div>
 
-              {/* Both methods send money via Easypaisa up front — COD sends the
-                  Rs 200 confirmation advance, Easypaisa sends the full total —
-                  so the payment panel shows for both, with the amount due now. */}
+              {/* Easypaisa only: send the full total up front and upload the
+                  slip (mandatory). COD never sees this panel. */}
+              {method === "easypaisa" && (
               <div className="mt-6">
                   <div className="space-y-5 rounded-2xl border border-dashed border-primary/30 bg-secondary/40 p-5">
                     <img src="/images/easypaisa-logo.webp" alt="Easypaisa" width={360} height={100} decoding="async" className="h-6 w-auto" />
@@ -606,24 +575,6 @@ function CheckoutPage() {
                         to:
                       </li>
                     </ol>
-                    {method === "cod" && (
-                      <p className="rounded-xl bg-card p-3 text-sm text-muted-foreground">
-                        {bundle.free_delivery ? (
-                          <>
-                            Delivery is free on this pack — the{" "}
-                            {formatPKR(totals.advanceDue)} advance comes off your pack price.
-                            You&apos;ll pay {formatPKR(totals.balanceDue)} in cash when your
-                            parcel arrives.
-                          </>
-                        ) : (
-                          <>
-                            This {formatPKR(totals.advanceDue)} is the delivery charge — it
-                            confirms your order. You&apos;ll pay only the product price (
-                            {formatPKR(totals.balanceDue)}) in cash when your parcel arrives.
-                          </>
-                        )}
-                      </p>
-                    )}
                     <div className="grid gap-2 rounded-2xl bg-card p-4 sm:grid-cols-2">
                       <div>
                         <p className="text-xs text-muted-foreground">Account number</p>
@@ -709,7 +660,7 @@ function CheckoutPage() {
                         <ImageUp className="h-6 w-6 text-primary" />
                         <span className="font-medium">Upload payment screenshot *</span>
                         <span className="text-xs text-muted-foreground">
-                          Required · JPG, PNG or WEBP · we'll verify it within a few hours
+                          Required · JPG, PNG or WEBP · we&apos;ll verify it within a few hours
                         </span>
                       </button>
                     )}
@@ -720,6 +671,7 @@ function CheckoutPage() {
                     )}
                   </div>
               </div>
+              )}
             </fieldset>
 
             <fieldset className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-7">
@@ -752,23 +704,14 @@ function CheckoutPage() {
                   <span className="font-display text-xl">{formatPKR(totals?.total ?? 0)}</span>
                 </div>
                 {method === "cod" ? (
-                  <>
-                    <div className="flex justify-between gap-4">
-                      <span className="min-w-0 text-muted-foreground">
-                        Pay now (Easypaisa advance
-                        {bundle.free_delivery ? " · off pack price" : ""})
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap text-right font-semibold text-primary">
-                        {formatPKR(totals?.advanceDue ?? 0)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <span className="min-w-0 text-muted-foreground">Pay on delivery (cash)</span>
-                      <span className="shrink-0 whitespace-nowrap text-right font-semibold">
-                        {formatPKR(totals?.balanceDue ?? 0)}
-                      </span>
-                    </div>
-                  </>
+                  <div className="flex justify-between gap-4">
+                    <span className="min-w-0 text-muted-foreground">
+                      Pay on delivery (cash) · no advance
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap text-right font-semibold">
+                      {formatPKR(totals?.balanceDue ?? 0)}
+                    </span>
+                  </div>
                 ) : (
                   <div className="flex justify-between gap-4">
                     <span className="min-w-0 text-muted-foreground">Total to pay now</span>
@@ -778,20 +721,9 @@ function CheckoutPage() {
                   </div>
                 )}
                 <p className="pt-2 text-muted-foreground">
-                  {method === "cod" ? (
-                    bundle.free_delivery ? (
-                      <>
-                        Send the Rs 200 advance now via Easypaisa to confirm your order — it
-                        comes off your pack price (delivery is free). Pay the remaining{" "}
-                        {formatPKR(totals?.balanceDue ?? 0)} in cash when your parcel arrives.
-                        We&apos;ll call to confirm before dispatch.
-                      </>
-                    ) : (
-                      "Send the Rs 200 advance now via Easypaisa to confirm your order. Pay only the product price in cash when your parcel arrives. We'll call to confirm before dispatch."
-                    )
-                  ) : (
-                    "You've sent the full total by Easypaisa — we'll verify your payment and confirm your order shortly."
-                  )}
+                  {method === "cod"
+                    ? `Nothing to pay now — pay ${formatPKR(totals?.balanceDue ?? 0)} in cash when your parcel arrives. We'll call to confirm before dispatch.`
+                    : "You've sent the full total by Easypaisa — we'll verify your payment and confirm your order shortly."}
                 </p>
                 <p className="text-muted-foreground">
                   Need help with your order?{" "}
@@ -822,7 +754,7 @@ function CheckoutPage() {
                   </>
                 ) : (
                   method === "cod"
-                    ? `Place order · Pay ${formatPKR(totals.advanceDue)} now`
+                    ? `Place order · ${formatPKR(totals.total)} on delivery`
                     : `Place order · ${formatPKR(totals.total)}`
                 )}
               </Button>
@@ -851,7 +783,7 @@ function CheckoutPage() {
                 </>
               ) : (
                 method === "cod"
-                    ? `Place order · Pay ${formatPKR(totals.advanceDue)} now`
+                    ? `Place order · ${formatPKR(totals.total)} on delivery`
                     : `Place order · ${formatPKR(totals.total)}`
               )}
             </Button>

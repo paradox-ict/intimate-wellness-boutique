@@ -103,9 +103,9 @@ function SettingsPage() {
       <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
         <h2 className="text-xl font-light">Delivery fees</h2>
         <p className="text-sm text-muted-foreground">
-          Flat per order, for every pack. COD customers pay the COD fee now via Easypaisa to
-          confirm their order, then pay the product price in cash on delivery. Easypaisa customers
-          pay the full total — product + delivery — in advance.
+          Flat per order, for every pack. COD has no advance — customers pay the full total
+          (product + delivery) in cash when the parcel arrives. Easypaisa customers pay the
+          full total in advance.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -118,7 +118,7 @@ function SettingsPage() {
               className="h-11 rounded-xl"
             />
             <p className="text-xs text-muted-foreground">
-              Paid in advance via Easypaisa to confirm a COD order.
+              Added to the COD total, collected in cash on delivery. No advance.
             </p>
           </div>
           <div className="space-y-1.5">

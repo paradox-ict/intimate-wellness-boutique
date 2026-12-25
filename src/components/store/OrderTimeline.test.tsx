@@ -51,9 +51,9 @@ describe("OrderTimeline Easypaisa branding", () => {
       <OrderTimeline
         order={makeOrder({
           payment_method: "cod",
-          payment_status: "pending_verification",
-          advance_due: 200,
-          balance_due: 7650,
+          payment_status: "not_required",
+          advance_due: 0,
+          balance_due: 7850,
         })}
       />,
     );

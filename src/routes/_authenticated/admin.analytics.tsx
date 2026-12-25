@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { BarChart3, Loader2, Package, Wallet } from "lucide-react";
+import { BarChart3, Loader2, Package, RefreshCw, Wallet } from "lucide-react";
 import { ordersQuery, type Order } from "@/lib/admin-queries";
 import { formatPKR } from "@/lib/format";
 import { analyticsEnabled } from "@/lib/analytics";
@@ -19,7 +19,8 @@ function isPaid(o: Order): boolean {
 }
 
 function AnalyticsPage() {
-  const { data: orders, isLoading, error } = useQuery(ordersQuery);
+  const { data: orders, isLoading, error, dataUpdatedAt, isFetching, refetch } =
+    useQuery(ordersQuery);
 
   const stats = useMemo(() => {
     const list = (orders ?? []).filter((o) => o.status !== "cancelled");
@@ -103,6 +104,23 @@ function AnalyticsPage() {
         <p className="text-sm text-muted-foreground">
           Orders and revenue from the store database. Cancelled orders are excluded; “paid” counts
           delivered or payment-verified orders only.
+        </p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+            Live · auto-refreshes every 30 seconds
+            {dataUpdatedAt
+              ? ` · last updated ${new Date(dataUpdatedAt).toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", second: "2-digit" })}`
+              : ""}
+          </span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-3 py-1 font-medium text-foreground transition-colors hover:border-primary/40"
+          >
+            <RefreshCw className={isFetching ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+            Refresh now
+          </button>
         </p>
       </div>
 

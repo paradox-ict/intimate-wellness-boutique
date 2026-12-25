@@ -24,8 +24,7 @@ type LastOrder = {
   // page shows neutral copy instead of guessing amounts.
   advanceDue?: number;
   balanceDue?: number;
-  // True when the pack ships free — the advance came off the pack price
-  // instead of being the delivery charge.
+  // True when the pack ships free (no delivery charge).
   freeDelivery?: boolean;
 };
 
@@ -165,9 +164,7 @@ function SuccessPage() {
                 {hasDetails
                   ? order.paymentMethod === "easypaisa"
                     ? "We've received your order and Easypaisa details. We'll verify your payment and confirm shortly."
-                    : order.freeDelivery
-                      ? "Your Rs 200 advance via Easypaisa is being verified. It comes off your pack price — delivery is free on this pack — so please pay the remaining balance in cash when your parcel arrives."
-                      : "Your Rs 200 advance via Easypaisa is being verified. Once confirmed, we'll pack and dispatch your order — please pay the remaining product price in cash when your parcel arrives."
+                    : `No advance was taken — please pay ${formatPKR(order.balanceDue ?? order.total)} in cash when your parcel arrives. We'll call to confirm before dispatch.`
                   : fetching
                     ? "Loading your order details…"
                     : "Your order is placed. Save your order number below — you can track your order with it and your mobile number."}
@@ -195,30 +192,10 @@ function SuccessPage() {
                       <>
                         <div className="flex justify-between gap-3">
                           <span className="min-w-0 text-muted-foreground">
-                            {order.freeDelivery ? (
-                              "Advance (deducted from pack price) — verifying"
-                            ) : (
-                              <>
-                                Advance paid now (
-                                <img
-                                  src="/images/easypaisa-mark.webp"
-                                  alt=""
-                                  className="inline-block h-4 w-4 align-[-2px]"
-                                />{" "}
-                                Easypaisa) — verifying
-                              </>
-                            )}
+                            Pay on delivery (cash) · no advance
                           </span>
                           <span className="shrink-0 whitespace-nowrap font-semibold">
-                            {order.advanceDue !== undefined ? formatPKR(order.advanceDue) : "—"}
-                          </span>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                          <span className="min-w-0 text-muted-foreground">
-                            Pay on delivery (cash)
-                          </span>
-                          <span className="shrink-0 whitespace-nowrap font-semibold">
-                            {order.balanceDue !== undefined ? formatPKR(order.balanceDue) : "—"}
+                            {formatPKR(order.balanceDue ?? order.total)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold">

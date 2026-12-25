@@ -61,19 +61,33 @@ export function initPostHog(): void {
           // Never send form contents, element text or PII automatically,
           // and strip query strings from every URL property (track and
           // order-success links carry the customer's phone in the query).
-          sanitize_properties: (props: Record<string, unknown>) => {
-            const clean = { ...props };
-            for (const k of Object.keys(clean)) {
-              if (/password|otp|token|card|cvv|phone|email|address/i.test(k)) {
-                delete clean[k];
+          // NOTE: sanitize_properties breaks events on posthog-js 1.466+
+          // (server 400 "missing event name", verified live 2026-12-25).
+          // before_send is the supported hook: clean properties, keep event.
+          before_send: (event: {
+            properties?: Record<string, unknown>;
+          } | null) => {
+            if (!event) return null;
+            const props = event.properties ?? {};
+            for (const k of Object.keys(props)) {
+              // Never delete PostHog's own $-props or the `token` prop
+              // (that IS the project key — deleting it drops every event,
+              // verified live 2026-12-25).
+              if (
+                !k.startsWith("$") &&
+                k !== "token" &&
+                /password|otp|token|card|cvv|phone|email|address/i.test(k)
+              ) {
+                delete props[k];
               } else if (
-                typeof clean[k] === "string" &&
+                typeof props[k] === "string" &&
                 /url|referrer/i.test(k)
               ) {
-                clean[k] = (clean[k] as string).split("?")[0];
+                props[k] = (props[k] as string).split("?")[0];
               }
             }
-            return clean;
+            event.properties = props;
+            return event;
           },
         });
         client = posthog;

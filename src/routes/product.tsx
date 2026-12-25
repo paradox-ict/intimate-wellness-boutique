@@ -286,10 +286,10 @@ function ProductPage() {
                         aria-pressed={isSel}
                       >
                         <span>
-                          <span className="flex items-center gap-2">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="font-display text-2xl">{b.name}</span>
                             {b.badge && (
-                              <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground">
+                              <span className="shrink-0 whitespace-nowrap rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase leading-5 tracking-wider text-primary-foreground">
                                 {b.badge}
                               </span>
                             )}
@@ -299,8 +299,8 @@ function ProductPage() {
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {b.free_delivery
-                              ? "Free delivery · Rs 200 advance comes off your pack price"
-                              : "Rs 200 advance via Easypaisa to confirm · pay the rest on delivery"}
+                              ? "Free delivery · no advance — pay in cash on delivery"
+                              : "Delivery Rs 200 · no advance — pay the full total in cash on delivery"}
                           </span>
                         </span>
                         <span className="shrink-0 text-right">
