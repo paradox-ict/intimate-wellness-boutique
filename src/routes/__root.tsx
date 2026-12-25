@@ -124,11 +124,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const GA_ID =
+  (import.meta.env?.["VITE_GA4_MEASUREMENT_ID"] as string | undefined)?.trim() || "";
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        {/* GA4 official gtag snippet in <head> (same pattern as GrabnGear):
+            injecting the script dynamically from React loads the library
+            but no /g/collect ever fires. send_page_view false — the SPA
+            fires page_view on route change via trackPageView. */}
+        {GA_ID && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA_ID}', { send_page_view: false });`,
+              }}
+            />
+          </>
+        )}
       </head>
       <body>
         {children}

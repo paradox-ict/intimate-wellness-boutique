@@ -14,26 +14,10 @@ const MEASUREMENT_ID =
     ? (import.meta.env?.["VITE_GA4_MEASUREMENT_ID"] as string | undefined)
     : undefined;
 
-let started = false;
-
-export function analyticsEnabled(): boolean {
-  return !!MEASUREMENT_ID && /^G-[A-Z0-9]+$/i.test(MEASUREMENT_ID);
-}
-
 export function initAnalytics(): void {
-  if (started || !analyticsEnabled() || typeof window === "undefined") return;
-  started = true;
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer?.push(args);
-  };
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-  document.head.appendChild(script);
-  window.gtag("js", new Date());
-  // Page views are sent manually on route change (SPA), not by config.
-  window.gtag("config", MEASUREMENT_ID, { send_page_view: false });
+  // The official gtag snippet in __root.tsx <head> loads the library and
+  // runs config. Do NOT inject the script here: dynamic injection loads
+  // gtag.js but no /g/collect request ever fires (GrabnGear, 2026-12-09).
 }
 
 export function trackPageView(path: string): void {

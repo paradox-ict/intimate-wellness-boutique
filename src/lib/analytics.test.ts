@@ -6,10 +6,12 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 
 describe("analytics wiring", () => {
   it("GA4 loads only when a measurement ID is configured", () => {
-    const src = read("src/lib/analytics.ts");
-    expect(src).toContain("VITE_GA4_MEASUREMENT_ID");
-    expect(src).toContain("googletagmanager.com/gtag/js");
-    expect(src).toContain("send_page_view: false");
+    expect(read("src/lib/analytics.ts")).toContain("VITE_GA4_MEASUREMENT_ID");
+    // Official snippet lives in __root <head>; dynamic injection never
+    // fires /g/collect (GrabnGear lesson, 2026-12-09).
+    const root = read("src/routes/__root.tsx");
+    expect(root).toContain("googletagmanager.com/gtag/js");
+    expect(root).toContain("send_page_view: false");
   });
 
   it("ecommerce events are wired", () => {
