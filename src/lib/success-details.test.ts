@@ -11,11 +11,11 @@ function makeTracked(over: Partial<TrackedOrder>): TrackedOrder {
     bundle_name: "Trio",
     quantity: 1,
     total_pieces: 3,
-    subtotal: 7850,
+    subtotal: 4850,
     delivery_fee: 0,
-    total: 7850,
+    total: 4850,
     advance_due: 200,
-    balance_due: 7650,
+    balance_due: 4650,
     city: "Rawalpindi",
     tracking_number: null,
     created_at: "2026-11-15T12:00:00.000Z",
@@ -27,11 +27,11 @@ function makeTracked(over: Partial<TrackedOrder>): TrackedOrder {
 describe("trackedToSuccessDetails (order-success fallback)", () => {
   it("maps a free-delivery Trio COD order: advance 200 off the pack price", () => {
     expect(trackedToSuccessDetails(makeTracked({}), "03187166226")).toEqual({
-      total: 7850,
+      total: 4850,
       paymentMethod: "cod",
       phone: "03187166226",
       advanceDue: 200,
-      balanceDue: 7650,
+      balanceDue: 4650,
       freeDelivery: true,
     });
   });
@@ -42,19 +42,19 @@ describe("trackedToSuccessDetails (order-success fallback)", () => {
         makeTracked({
           bundle_name: "Single",
           total_pieces: 1,
-          subtotal: 2950,
+          subtotal: 1950,
           delivery_fee: 200,
-          total: 3150,
-          balance_due: 2950,
+          total: 2150,
+          balance_due: 1950,
         }),
         "03187166226",
       ),
     ).toEqual({
-      total: 3150,
+      total: 2150,
       paymentMethod: "cod",
       phone: "03187166226",
       advanceDue: 200,
-      balanceDue: 2950,
+      balanceDue: 1950,
       freeDelivery: false,
     });
   });

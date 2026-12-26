@@ -34,7 +34,7 @@ export const FAQS = [
   },
   {
     q: "Is delivery really free on Trio?",
-    a: "Yes — the Trio pack ships free, with no delivery charge at all. On Cash on Delivery you pay Rs 7,850 in cash when your parcel arrives, with no advance. The Double pack also ships free.",
+    a: "Yes — the Trio pack ships free, with no delivery charge at all. On Cash on Delivery you pay Rs 4,850 in cash when your parcel arrives, with no advance. The Double pack also ships free.",
   },
   {
     q: "How long does delivery take?",

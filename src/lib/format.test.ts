@@ -27,79 +27,79 @@ describe("Order totals", () => {
   const fees = { cod: 200, easypaisa: 200 };
 
   it("COD Single: price + Rs 200 delivery, no advance, full total on delivery", () => {
-    expect(computeTotals({ price: 2950, pieces: 1, free_delivery: false }, 1, fees, "cod")).toEqual({
-      subtotal: 2950,
+    expect(computeTotals({ price: 1950, pieces: 1, free_delivery: false }, 1, fees, "cod")).toEqual({
+      subtotal: 1950,
       delivery: 200,
-      total: 3150,
+      total: 2150,
       pieces: 1,
       advanceDue: 0,
-      balanceDue: 3150,
+      balanceDue: 2150,
     });
   });
   it("Easypaisa Single: price + Rs 200 delivery, full total due now, nothing on delivery", () => {
     expect(
-      computeTotals({ price: 2950, pieces: 1, free_delivery: false }, 1, fees, "easypaisa"),
+      computeTotals({ price: 1950, pieces: 1, free_delivery: false }, 1, fees, "easypaisa"),
     ).toEqual({
-      subtotal: 2950,
+      subtotal: 1950,
       delivery: 200,
-      total: 3150,
+      total: 2150,
       pieces: 1,
-      advanceDue: 3150,
+      advanceDue: 2150,
       balanceDue: 0,
     });
   });
   it("COD Double x2: fee stays flat per order, not per pack", () => {
-    expect(computeTotals({ price: 5450, pieces: 2, free_delivery: false }, 2, fees, "cod")).toEqual({
-      subtotal: 10900,
+    expect(computeTotals({ price: 3450, pieces: 2, free_delivery: false }, 2, fees, "cod")).toEqual({
+      subtotal: 6900,
       delivery: 200,
-      total: 11100,
+      total: 7100,
       pieces: 4,
       advanceDue: 0,
-      balanceDue: 11100,
+      balanceDue: 7100,
     });
   });
   it("Easypaisa Double: fee is Rs 200 even on a bigger pack", () => {
     expect(
-      computeTotals({ price: 5450, pieces: 2, free_delivery: false }, 1, fees, "easypaisa"),
+      computeTotals({ price: 3450, pieces: 2, free_delivery: false }, 1, fees, "easypaisa"),
     ).toEqual({
-      subtotal: 5450,
+      subtotal: 3450,
       delivery: 200,
-      total: 5650,
+      total: 3650,
       pieces: 2,
-      advanceDue: 5650,
+      advanceDue: 3650,
       balanceDue: 0,
     });
   });
   it("COD Trio (free delivery): total is the pack price, no advance", () => {
-    expect(computeTotals({ price: 7850, pieces: 3, free_delivery: true }, 1, fees, "cod")).toEqual({
-      subtotal: 7850,
+    expect(computeTotals({ price: 4850, pieces: 3, free_delivery: true }, 1, fees, "cod")).toEqual({
+      subtotal: 4850,
       delivery: 0,
-      total: 7850,
+      total: 4850,
       pieces: 3,
       advanceDue: 0,
-      balanceDue: 7850,
+      balanceDue: 4850,
     });
   });
   it("Easypaisa Trio (free delivery): no delivery fee, full pack price due now", () => {
     expect(
-      computeTotals({ price: 7850, pieces: 3, free_delivery: true }, 1, fees, "easypaisa"),
+      computeTotals({ price: 4850, pieces: 3, free_delivery: true }, 1, fees, "easypaisa"),
     ).toEqual({
-      subtotal: 7850,
+      subtotal: 4850,
       delivery: 0,
-      total: 7850,
+      total: 4850,
       pieces: 3,
-      advanceDue: 7850,
+      advanceDue: 4850,
       balanceDue: 0,
     });
   });
   it("COD Trio x2 (free delivery): no advance, full total on delivery", () => {
-    expect(computeTotals({ price: 7850, pieces: 3, free_delivery: true }, 2, fees, "cod")).toEqual({
-      subtotal: 15700,
+    expect(computeTotals({ price: 4850, pieces: 3, free_delivery: true }, 2, fees, "cod")).toEqual({
+      subtotal: 9700,
       delivery: 0,
-      total: 15700,
+      total: 9700,
       pieces: 6,
       advanceDue: 0,
-      balanceDue: 15700,
+      balanceDue: 9700,
     });
   });
 });
