@@ -105,12 +105,12 @@ function Index() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
+      <Bundles />
       <Marquee />
       <Benefits />
       <Formula />
       <Gallery />
       <HowToUse />
-      <Bundles />
       <Privacy />
       <Reviews />
       <Faq />
