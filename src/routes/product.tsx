@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Check, Expand, ShoppingBag, X } from "lucide-react";
@@ -101,8 +101,10 @@ function ProductPage() {
 
   const bundle = data.bundles.find((b) => b.id === selected) ?? data.bundles[0];
 
+  const viewedRef = useRef(false);
   useEffect(() => {
-    if (bundle) {
+    if (bundle && !viewedRef.current) {
+      viewedRef.current = true;
       trackViewItem({
         item_id: bundle.id,
         item_name: `Herbal Tightening Gel — ${bundle.name} pack`,

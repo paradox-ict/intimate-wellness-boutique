@@ -55,6 +55,8 @@ export function trackPageView(path: string): void {
   if (typeof window === "undefined") return;
   initAnalytics();
   const cleanPath = path.split("?")[0];
+  // Owner/admin visits are not customers — never count them.
+  if (cleanPath.startsWith("/admin") || cleanPath === "/auth") return;
   // Dedupe: __root fires once on mount and the router's onResolved can
   // fire for the same initial route — same path within 2s counts once.
   const now = Date.now();

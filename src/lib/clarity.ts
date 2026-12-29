@@ -26,6 +26,18 @@ type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] };
 export function initClarity(): void {
   if (!CLARITY_ID || started || typeof window === "undefined") return;
   started = true;
+  // Create the stub immediately so early clarityTag() calls queue
+  // instead of being lost while the script loads on idle.
+  try {
+    const w = window as unknown as { clarity?: ClarityFn };
+    w.clarity =
+      w.clarity ||
+      function (...args: unknown[]) {
+        (w.clarity!.q = w.clarity!.q || []).push(args);
+      };
+  } catch {
+    /* no-op */
+  }
   const start = () => {
     try {
       const w = window as unknown as { clarity?: ClarityFn };

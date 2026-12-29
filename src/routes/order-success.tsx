@@ -26,6 +26,7 @@ type LastOrder = {
   balanceDue?: number;
   // True when the pack ships free (no delivery charge).
   freeDelivery?: boolean;
+  packName?: string;
 };
 
 export const Route = createFileRoute("/order-success")({
@@ -64,6 +65,17 @@ function SuccessPage() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    // Strip the phone from the URL before any analytics event can read
+    // it (GA/Meta/Clarity auto-send the full page URL).
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("phone")) {
+        url.searchParams.delete("phone");
+        window.history.replaceState(null, "", url.toString());
+      }
+    } catch {
+      /* ignore */
+    }
     let cancelled = false;
     let storedOrder: LastOrder | null = null;
     try {
@@ -122,7 +134,7 @@ function SuccessPage() {
     } catch {
       /* storage unavailable — still track once per mount */
     }
-    trackPurchase(orderNumber, order.total, { paymentMethod: order.paymentMethod });
+    trackPurchase(orderNumber, order.total, { paymentMethod: order.paymentMethod, packName: order.packName });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderNumber, order?.total]);
 

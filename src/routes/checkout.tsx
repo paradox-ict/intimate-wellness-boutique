@@ -117,6 +117,9 @@ function CheckoutPage() {
         },
         totals.total,
       );
+      // COD is pre-selected: count the payment step once even if the
+      // customer never taps it, so the funnel step is not undercounted.
+      trackAddPaymentInfo("cod", totals.total);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundle?.id]);
@@ -238,6 +241,7 @@ function CheckoutPage() {
           advanceDue: totals.advanceDue,
           balanceDue: totals.balanceDue,
           freeDelivery: bundle.free_delivery,
+          packName: bundle.name,
         }),
       );
       clear();

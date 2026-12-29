@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart";
 import { storefrontQuery } from "@/lib/storefront-query";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { trackAddToCart, trackPackSelected } from "@/lib/analytics";
 import { SectionHeading } from "./SectionHeading";
 
 export function Bundles() {
@@ -21,6 +22,13 @@ export function Bundles() {
   // Direct buy: set the bag to this bundle and go straight to checkout —
   // the same behaviour as the product page's Buy Now.
   const buyNow = (id: string) => {
+    const b = data.bundles.find((x) => x.id === id);
+    if (b)
+      trackAddToCart({
+        item_id: b.id,
+        item_name: `Herbal Tightening Gel — ${b.name} pack`,
+        price: b.price,
+      });
     buy(id);
     void navigate({ to: "/checkout" });
   };
@@ -65,7 +73,14 @@ export function Bundles() {
                   role="radio"
                   aria-checked={isSel}
                   tabIndex={0}
-                  onClick={() => setSelected(b.id)}
+                  onClick={() => {
+                    setSelected(b.id);
+                    trackPackSelected({
+                      item_id: b.id,
+                      item_name: `Herbal Tightening Gel — ${b.name} pack`,
+                      price: b.price,
+                    });
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -178,7 +193,17 @@ export function Bundles() {
             size="xl"
             className="w-full max-w-sm"
             disabled={!selected || !settings.in_stock}
-            onClick={() => selected && add(selected)}
+            onClick={() => {
+              if (!selected) return;
+              const b = data.bundles.find((x) => x.id === selected);
+              if (b)
+                trackAddToCart({
+                  item_id: b.id,
+                  item_name: `Herbal Tightening Gel — ${b.name} pack`,
+                  price: b.price,
+                });
+              add(selected);
+            }}
           >
             {settings.in_stock ? "Add to bag" : "Out of stock"}
           </Button>

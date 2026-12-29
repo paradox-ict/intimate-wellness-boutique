@@ -49,6 +49,7 @@ export function initMetaPixel(): void {
       const first = document.getElementsByTagName("script")[0];
       first?.parentNode?.insertBefore(script, first);
     }
+    w.fbq("set", "autoConfig", false, PIXEL_ID);
     w.fbq("init", PIXEL_ID);
   } catch {
     /* analytics failure must never break the website */
