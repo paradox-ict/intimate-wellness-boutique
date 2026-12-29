@@ -103,7 +103,7 @@ function AboutPage() {
           <Reveal className="mx-auto mt-12 max-w-3xl text-center">
             <p className="text-base leading-relaxed text-muted-foreground">
               Every order is Cash on Delivery or Easypaisa, and usually arrives in 2–4 working days.
-              Single Rs 1,650 delivery samait, Double Rs 2,450 aur Trio Rs 3,350 free delivery ke sath — COD par koi advance nahi.
+              Single Rs 1,450 delivery samait, Double Rs 2,050 aur Trio Rs 2,750 free delivery ke sath — COD par koi advance nahi.
             </p>
             <Link
               to="/product"

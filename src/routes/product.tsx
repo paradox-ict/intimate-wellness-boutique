@@ -118,7 +118,7 @@ function ProductPage() {
     "Discreet plain packaging",
     "Cash on Delivery",
     "Easypaisa — full payment, details at checkout",
-    "Single total Rs 1,650 delivery samait · Double & Trio free delivery",
+    "Single total Rs 1,450 delivery samait · Double & Trio free delivery",
     ...(freePack ? [`Free delivery on ${freePack.name}`] : []),
     "Sealed & hygienic applicators",
   ];

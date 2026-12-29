@@ -129,7 +129,7 @@ export function Hero() {
                 <span>Shop now</span>
                 <span aria-hidden className="h-5 w-px bg-white/35" />
                 <span className="font-bold tracking-wide text-[#f7e3b5]">
-                  {Number.isFinite(from) ? formatPKR(from) : "Rs 4,999"}
+                  {Number.isFinite(from) ? formatPKR(from) : "Rs 1,250"}
                 </span>
               </a>
             </Button>
