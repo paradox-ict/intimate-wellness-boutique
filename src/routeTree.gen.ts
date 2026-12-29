@@ -20,6 +20,7 @@ import { Route as OrderSuccessRouteImport } from './routes/order-success'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiMockupClean20261229RouteImport } from './routes/api.mockup-clean-20261229'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminPacksRouteImport } from './routes/_authenticated/admin.packs'
@@ -79,6 +80,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiMockupClean20261229Route = ApiMockupClean20261229RouteImport.update({
+  id: '/api/mockup-clean-20261229',
+  path: '/api/mockup-clean-20261229',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/api/mockup-clean-20261229': typeof ApiMockupClean20261229Route
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/order-success': typeof OrderSuccessRoute
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
+  '/api/mockup-clean-20261229': typeof ApiMockupClean20261229Route
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/api/mockup-clean-20261229': typeof ApiMockupClean20261229Route
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/product'
     | '/track'
     | '/admin'
+    | '/api/mockup-clean-20261229'
     | '/admin/analytics'
     | '/admin/packs'
     | '/admin/settings'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/order-success'
     | '/product'
     | '/track'
+    | '/api/mockup-clean-20261229'
     | '/admin/analytics'
     | '/admin/packs'
     | '/admin/settings'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/product'
     | '/track'
     | '/_authenticated/admin'
+    | '/api/mockup-clean-20261229'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/packs'
     | '/_authenticated/admin/settings'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   OrderSuccessRoute: typeof OrderSuccessRoute
   ProductRoute: typeof ProductRoute
   TrackRoute: typeof TrackRoute
+  ApiMockupClean20261229Route: typeof ApiMockupClean20261229Route
 }
 
 declare module '@tanstack/react-router' {
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/mockup-clean-20261229': {
+      id: '/api/mockup-clean-20261229'
+      path: '/api/mockup-clean-20261229'
+      fullPath: '/api/mockup-clean-20261229'
+      preLoaderRoute: typeof ApiMockupClean20261229RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderSuccessRoute: OrderSuccessRoute,
   ProductRoute: ProductRoute,
   TrackRoute: TrackRoute,
+  ApiMockupClean20261229Route: ApiMockupClean20261229Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
