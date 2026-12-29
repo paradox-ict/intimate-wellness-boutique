@@ -117,8 +117,8 @@ function SuccessPage() {
     if (!orderNumber || !order || order.total <= 0) return;
     const key = `rosecare-purchase-tracked-${orderNumber}`;
     try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
     } catch {
       /* storage unavailable — still track once per mount */
     }

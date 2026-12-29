@@ -49,10 +49,17 @@ export function initAnalytics(): void {
   initMetaPixel();
 }
 
+let lastPageView = { path: "", at: 0 };
+
 export function trackPageView(path: string): void {
   if (typeof window === "undefined") return;
   initAnalytics();
   const cleanPath = path.split("?")[0];
+  // Dedupe: __root fires once on mount and the router's onResolved can
+  // fire for the same initial route — same path within 2s counts once.
+  const now = Date.now();
+  if (lastPageView.path === cleanPath && now - lastPageView.at < 2000) return;
+  lastPageView = { path: cleanPath, at: now };
   if (analyticsEnabled()) {
     window.gtag?.("event", "page_view", {
       page_path: cleanPath,
