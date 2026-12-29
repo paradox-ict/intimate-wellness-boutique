@@ -360,8 +360,9 @@ function CheckoutPage() {
         </p>
         <p className="flex items-center gap-2">
           <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-          CE & ISO 9001 certified
+          Sealed, hygienic applicators
         </p>
+        <p>Plain packaging — parcel par product ka naam nahi hoga. Sawal ho to WhatsApp kar dein.</p>
       </div>
     </div>
   );
@@ -588,7 +589,7 @@ function CheckoutPage() {
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Account title</p>
-                        <p className="mt-0.5 font-medium">{data.settings.easypaisa_account_name}</p>
+                        <p className="mt-0.5 font-medium">{data.settings.easypaisa_account_name} <span className="text-xs font-normal text-muted-foreground">(RoseCare payments account)</span></p>
                       </div>
                     </div>
                     <p className="text-sm">

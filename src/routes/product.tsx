@@ -41,13 +41,13 @@ export const Route = createFileRoute("/product")({
       {
         name: "description",
         content:
-          "RoseCare herbal tightening gel in single-use applicators: antibacterial, cleansing, moisturising, tightening. CE & ISO 9001. COD & Easypaisa, plain packaging.",
+          "RoseCare herbal tightening gel in sealed applicators: antibacterial, cleansing, moisturising, tightening. COD & Easypaisa, plain packaging across Pakistan.",
       },
       { property: "og:title", content: "Herbal Tightening Gel — RoseCare" },
       {
         property: "og:description",
         content:
-          "Gentle herbal intimate care in single-use applicators. COD & Easypaisa, discreet delivery across Pakistan.",
+          "Gentle herbal intimate care in sealed applicators. COD & Easypaisa, discreet delivery across Pakistan.",
       },
       { property: "og:type", content: "product" },
       { property: "og:url", content: `${SITE_URL}/product` },
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/product")({
       {
         name: "twitter:description",
         content:
-          "Gentle herbal intimate care in single-use applicators. COD & Easypaisa, discreet delivery across Pakistan.",
+          "Gentle herbal intimate care in sealed applicators. COD & Easypaisa, discreet delivery across Pakistan.",
       },
       { name: "twitter:image", content: `${SITE_URL}/images/og-image.jpg` },
     ],
@@ -115,17 +115,17 @@ function ProductPage() {
   const trustItems = [
     "Discreet plain packaging",
     "Cash on Delivery",
-    `Easypaisa to ${data.settings.easypaisa_number} — ${data.settings.easypaisa_account_name}`,
-    "Delivery Rs 200 (Easypaisa) · Rs 200 (COD)",
+    "Easypaisa — full payment, details at checkout",
+    "Single total Rs 1,650 delivery samait · Double & Trio free delivery",
     ...(freePack ? [`Free delivery on ${freePack.name}`] : []),
-    "CE · ISO 9001",
+    "Sealed & hygienic applicators",
   ];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: "RoseCare Herbal Tightening Gel",
     description:
-      "Herbal vaginal tightening gel in single-use applicators. Antibacterial, cleansing, moisturising, tightening, anti-itching, odour removal and lubricating. CE & ISO 9001.",
+      "Herbal vaginal tightening gel in sealed applicators. Antibacterial, cleansing, moisturising, tightening, anti-itching, odour removal and lubricating.",
     url: `${SITE_URL}/product`,
     image: `${SITE_URL}/images/og-image.jpg`,
     brand: { "@type": "Brand", name: "RoseCare" },
@@ -238,11 +238,11 @@ function ProductPage() {
               Herbal Tightening Gel
             </h1>
             <p className="mt-3 text-sm font-medium text-muted-foreground">
-              Herbal · Natural · CE &amp; ISO 9001
+              Herbal · Natural · Sealed &amp; hygienic
             </p>
             <p className="mt-4 max-w-lg leading-relaxed text-muted-foreground">
-              A gentle, herbal tightening gel in a single-use, pre-filled applicator. Cleanses,
-              moisturises and restores comfort — delivered in a plain box no one will question.
+              A gentle, herbal tightening gel in a sealed, pre-filled applicator — hygienic, ready to
+              use, no mess. Plain box mein delivery, kisi ko pata nahi chalega.
             </p>
 
             <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -295,12 +295,17 @@ function ProductPage() {
                             )}
                           </span>
                           <span className="mt-0.5 block text-sm text-muted-foreground">
-                            {b.tagline} · {b.pieces} applicator{b.pieces > 1 ? "s" : ""}
+                            {b.pieces} sealed applicator{b.pieces > 1 ? "s" : ""} ·{" "}
+                            {b.pieces === 1
+                              ? "1 use — pehli baar try karne ke liye"
+                              : b.pieces === 2
+                                ? "2 uses · about 4–6 days"
+                                : "3 uses · about 6–9 days"}
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {b.free_delivery
-                              ? "Free delivery · no advance — pay in cash on delivery"
-                              : "Delivery Rs 200 · no advance — pay the full total in cash on delivery"}
+                              ? `Total ${formatPKR(b.price)} · free delivery · no advance — pay in cash on delivery`
+                              : `Total ${formatPKR(b.price + data.settings.cod_delivery_fee)} delivery samait · no advance — yehi total cash on delivery dena hai`}
                           </span>
                         </span>
                         <span className="shrink-0 text-right">
@@ -411,8 +416,7 @@ function ProductPage() {
           </div>
         </div>
 
-        {/* Reviews — same verified-buyer reviews as the home page, so the
-            review markup above matches what visitors see here. */}
+        {/* Customer feedback — same section as the home page. */}
         <Reviews />
 
         {/* Good to know */}

@@ -14,15 +14,15 @@ export const FAQS = [
   },
   {
     q: "How do I use the applicator?",
-    a: "Wash your hands, open the pouch, remove the cap, gently insert the tip while lying down and press the plunger slowly. Discard after use and rest for 10–15 minutes. Each applicator is single-use.",
+    a: "Wash your hands, open the sealed pouch, remove the cap, gently insert the tip while lying down and press the plunger slowly. Rest for 10–15 minutes, then discard the applicator — har applicator sirf ek dafa use hota hai, yehi is ki safai aur hygiene hai.",
   },
   {
     q: "How often should I use it?",
-    a: "One applicator every 2–3 days, or as directed on the leaflet. A Trio or Double pack covers a complete care cycle.",
+    a: "One applicator every 2–3 days, or as directed on the leaflet. Single pack mein 1 applicator (1 use), Double mein 2 (about 4–6 days) aur Trio mein 3 (about 6–9 days) hotay hain.",
   },
   {
     q: "Is it safe? What is it made of?",
-    a: "It is a herbal, natural formulation manufactured under CE and ISO 9001 quality standards. Do not use during menstruation or pregnancy, and stop if you notice irritation. If you have a medical condition, please consult your doctor first.",
+    a: "It is a herbal formulation in sealed, hygienic applicators, with a leaflet in every pack — read it before use. Do not use during menstruation or pregnancy, and stop if you notice irritation. If you have a medical condition, please consult your doctor first.",
   },
   {
     q: "How does Easypaisa payment work?",
@@ -39,6 +39,10 @@ export const FAQS = [
   {
     q: "How long does delivery take?",
     a: "Usually 2–4 working days across Pakistan. You can check progress anytime on the Track order page.",
+  },
+  {
+    q: "What if it does not suit me, or I have a problem with my order?",
+    a: "Stop using it if you notice irritation and consult a doctor. For any order problem — damaged parcel, wrong item, delivery issue — WhatsApp par message kar dein (0302 5279825), hum masla hal karne ki poori koshish karenge. Hygiene ki wajah se khula hua applicator wapas nahi ho sakta.",
   },
   {
     q: "How do I track my order?",

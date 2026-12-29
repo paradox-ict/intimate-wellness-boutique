@@ -32,10 +32,10 @@ export function Bundles() {
           eyebrow="Choose your pack"
           title={
             <>
-              Save more with a <em className="text-brand">full cycle</em>
+              Apna pack <em className="text-brand">choose karain</em>
             </>
           }
-          intro="Every pack ships in plain, unbranded packaging. Cash on Delivery with no advance, or pay in full via Easypaisa."
+          intro="Har pack plain, unbranded packaging mein aata hai. Cash on Delivery — koi advance nahi, parcel milnay par cash dein. Ya Easypaisa se full payment kar dein."
         />
 
         {settings.low_stock && (
@@ -48,6 +48,14 @@ export function Bundles() {
           {data.bundles.map((b, i) => {
             const isSel = b.id === selected;
             const perPiece = Math.round(b.price / b.pieces);
+            const deliveryFee = b.free_delivery ? 0 : settings.cod_delivery_fee;
+            const total = b.price + deliveryFee;
+            const packLine =
+              b.pieces === 1
+                ? "Pehli baar try karne ke liye"
+                : b.pieces === 2
+                  ? "2 uses · about 4–6 days"
+                  : "3 uses · about 6–9 days · best value";
             const save = b.compare_at_price ? b.compare_at_price - b.price : 0;
             return (
               <Reveal key={b.id} delay={i * 100}>
@@ -79,7 +87,7 @@ export function Bundles() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-display text-3xl">{b.name}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{b.tagline}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{packLine}</p>
                     </div>
                     <span
                       className={cn(
@@ -118,7 +126,14 @@ export function Bundles() {
                     )}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {formatPKR(perPiece)} per applicator
+                    {formatPKR(perPiece)} per sealed applicator
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-foreground">
+                    Total {formatPKR(total)}
+                    {b.free_delivery ? " · delivery free" : " delivery samait"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    COD par yehi total parcel milnay par cash dena hai — koi advance nahi.
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium">
@@ -131,7 +146,7 @@ export function Bundles() {
                       <Truck className="h-3 w-3" />{" "}
                       {b.free_delivery
                         ? "Free delivery · no advance on COD"
-                        : "Delivery Rs 200 · no advance on COD"}
+                        : `Delivery ${formatPKR(deliveryFee)} · no advance on COD`}
                     </span>
                   </div>
                   {/* Direct Buy Now on every card — buys this bundle straight
@@ -168,7 +183,7 @@ export function Bundles() {
             {settings.in_stock ? "Add to bag" : "Out of stock"}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Cash on Delivery · Easypaisa · 2–4 working days nationwide
+            Cash on Delivery · Easypaisa · 2–4 working days nationwide · Sawal ho to WhatsApp kar dein
           </p>
           <Link to="/product" className="text-sm font-medium text-primary hover:underline">
             See full product details →

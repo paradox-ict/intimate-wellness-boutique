@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Herbal vaginal tightening gel: antibacterial, cleansing, moisturising, anti-itching. CE & ISO 9001. Plain packaging, COD & Easypaisa across Pakistan.",
+          "Herbal vaginal tightening gel: antibacterial, cleansing, moisturising, anti-itching. Plain packaging, COD & Easypaisa across Pakistan.",
       },
       { property: "og:title", content: "RoseCare Herbal Tightening Gel — Discreet Intimate Care" },
       {
@@ -61,7 +61,7 @@ function Index() {
         "@type": "Product",
         name: "RoseCare Herbal Tightening Gel",
         description:
-          "Herbal vaginal tightening gel in single-use applicators. Antibacterial, cleansing, moisturising, tightening, anti-itching, odour removal and lubricating. CE & ISO 9001.",
+          "Herbal vaginal tightening gel in sealed applicators. Antibacterial, cleansing, moisturising, tightening, anti-itching, odour removal and lubricating.",
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/images/og-image.jpg`,
         brand: { "@type": "Brand", name: "RoseCare" },

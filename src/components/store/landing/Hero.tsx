@@ -113,8 +113,8 @@ export function Hero() {
             quietly.
           </h1>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/85 sm:text-lg">
-            A gentle, herbal tightening gel in a single-use applicator. Cleanses, moisturises and
-            restores comfort — delivered in a plain box no one will question.
+            A gentle, herbal tightening gel in a sealed, ready-to-use applicator — hygienic, no mess,
+            no guesswork. Plain box mein delivery, kisi ko pata nahi chalega.
           </p>
           <div className="mt-5 flex flex-nowrap items-center gap-2.5 sm:gap-3">
             {/* Shop Now carries the starting price beside it (champagne, as
@@ -125,13 +125,13 @@ export function Hero() {
               asChild
               className="h-12 min-w-0 flex-[1.3] whitespace-nowrap px-2 text-[13px] sm:h-14 sm:flex-none sm:px-8 sm:text-base"
             >
-              <Link to="/product" hash="buy">
+              <a href="#bundles">
                 <span>Shop now</span>
                 <span aria-hidden className="h-5 w-px bg-white/35" />
                 <span className="font-bold tracking-wide text-[#f7e3b5]">
                   {Number.isFinite(from) ? formatPKR(from) : "Rs 4,999"}
                 </span>
-              </Link>
+              </a>
             </Button>
             <Button
               variant="line"
@@ -145,8 +145,8 @@ export function Hero() {
           <ul className="mt-6 grid max-w-md grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] font-medium text-white sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:gap-x-5">
             {[
               { icon: Lock, label: "Discreet packaging" },
-              { icon: Truck, label: "Cash on Delivery" },
-              { icon: ShieldCheck, label: "CE · ISO 9001" },
+              { icon: Truck, label: "COD · no advance" },
+              { icon: ShieldCheck, label: "Sealed & hygienic" },
               { icon: MapPin, label: "All over Pakistan" },
             ].map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-1.5 whitespace-nowrap">

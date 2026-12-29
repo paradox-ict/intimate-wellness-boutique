@@ -7,7 +7,7 @@ const POINTS = [
   "Herbal & natural plant extracts",
   "100% original, sealed pouches",
   "Gentle, non-sticky gel texture",
-  "Single-use, pre-filled applicator",
+  "Sealed, pre-filled applicator — hygienic har use",
 ];
 
 export function Formula() {
@@ -30,8 +30,8 @@ export function Formula() {
           </div>
           <div className="absolute -bottom-6 right-4 flex gap-3 sm:right-8">
             {[
-              { k: "CE", v: "Certified" },
-              { k: "ISO", v: "9001" },
+              { k: "Sealed", v: "Hygienic" },
+              { k: "Plain", v: "Packaging" },
             ].map((c) => (
               <div
                 key={c.k}
@@ -55,8 +55,8 @@ export function Formula() {
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
               Our gel blends traditional herbal ingredients into a soft, fast-absorbing formula.
-              Manufactured under CE and ISO 9001 quality standards, every applicator is sealed for
-              hygiene and freshness.
+              Every applicator is sealed for hygiene and freshness — kholain, use karain, discard karain.
+              Safai ki tension nahi, aur har dafa fresh, measured gel.
             </p>
           </Reveal>
           <ul className="mt-8 space-y-3">

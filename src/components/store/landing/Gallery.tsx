@@ -14,7 +14,7 @@ const SHOTS = [
   {
     src: pack,
     srcM: packM,
-    alt: "Three gel pouches with applicator and certification badges",
+    alt: "Three sealed RoseCare gel pouches with applicator",
     label: "The pack",
   },
   { src: applicators, srcM: applicatorsM, alt: "Two pre-filled applicators", label: "Applicators" },
@@ -52,8 +52,8 @@ export function Gallery() {
               One pouch. <em className="text-brand">One applicator.</em> Pure comfort.
             </h2>
             <p className="mt-5 text-muted-foreground">
-              Each pouch holds a single pre-filled applicator, so every use is clean, measured and
-              hygienic.
+              Each pouch holds one sealed, pre-filled applicator — har use clean, measured aur hygienic.
+              Kholain, use karain, discard karain.
             </p>
           </Reveal>
           <div className="mt-8 grid grid-cols-4 gap-3">

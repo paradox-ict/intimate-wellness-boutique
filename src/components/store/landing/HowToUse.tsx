@@ -36,7 +36,7 @@ export function HowToUse() {
               Four calm steps, <em className="text-brand">under a minute</em>
             </>
           }
-          intro="Each applicator is single-use and pre-measured — no mess, no guesswork."
+          intro="Har applicator sealed aur pre-measured hai — no mess, no guesswork. Use ke baad discard kar dein, yehi is ki safai hai."
         />
         <ol className="relative mt-16 grid gap-6 md:grid-cols-4">
           <div
@@ -70,8 +70,9 @@ export function HowToUse() {
               </h3>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-accent-foreground/90">
-              Use one applicator every 2–3 days, or as directed on the leaflet. Most women use a 3–5
-              pack as one full care cycle.
+              Use one applicator every 2–3 days, or as directed on the leaflet. Single = 1 use, Double =
+              2 uses (about 4–6 days), Trio = 3 uses (about 6–9 days). Jo pack aap ke routine ke
+              hisaab se theek lage, wohi choose karain.
             </p>
           </Reveal>
           <Reveal delay={100} className="rounded-3xl border border-border/70 bg-secondary p-6">

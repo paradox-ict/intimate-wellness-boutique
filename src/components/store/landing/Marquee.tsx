@@ -7,8 +7,9 @@ const ITEMS = [
   "Odour removal",
   "Lubricating",
   "Herbal formula",
-  "CE certified",
-  "ISO 9001",
+  "Sealed & hygienic",
+  "Plain packaging",
+  "COD · no advance",
 ];
 
 export function Marquee() {

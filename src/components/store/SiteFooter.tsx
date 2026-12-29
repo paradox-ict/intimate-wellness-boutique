@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, PackageCheck, ShieldCheck } from "lucide-react";
+import { Lock, MessageCircle, PackageCheck, ShieldCheck } from "lucide-react";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
@@ -13,6 +13,18 @@ export function SiteFooter() {
               Herbal intimate care, delivered quietly. Every order ships in plain, unbranded
               packaging across Pakistan.
             </p>
+            <p className="mt-4 text-sm text-ink-foreground/75">
+              RoseCare · Pakistan bhar mein discreet delivery
+              <br />
+              WhatsApp:{" "}
+              <a href="https://wa.me/923025279825" target="_blank" rel="noreferrer" className="font-semibold text-ink-foreground hover:underline">
+                0302 5279825
+              </a>{" "}
+              · Email:{" "}
+              <a href="mailto:orders@rosecare.store" className="font-semibold text-ink-foreground hover:underline">
+                orders@rosecare.store
+              </a>
+            </p>
             <div className="mt-6 flex flex-wrap gap-2 text-xs text-ink-foreground/80">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-foreground/15 px-3 py-1.5">
                 <Lock className="h-3.5 w-3.5" />
@@ -24,7 +36,7 @@ export function SiteFooter() {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-foreground/15 px-3 py-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                CE · ISO 9001
+                Sealed & hygienic
               </span>
             </div>
           </div>
@@ -80,7 +92,18 @@ export function SiteFooter() {
                   Contact us
                 </Link>
               </li>
-              <li>Cash on Delivery · Easypaisa</li>
+              <li>Cash on Delivery · koi advance nahi</li>
+              <li>Easypaisa · full payment</li>
+              <li>
+                <a href="/#faq" className="hover:text-ink-foreground">
+                  Returns &amp; order problems
+                </a>
+              </li>
+              <li>
+                <a href="https://wa.me/923025279825" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-ink-foreground">
+                  <MessageCircle className="h-3.5 w-3.5" /> WhatsApp par sawal poochain
+                </a>
+              </li>
             </ul>
           </div>
         </div>

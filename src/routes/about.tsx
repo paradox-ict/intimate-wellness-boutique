@@ -12,13 +12,13 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "RoseCare is a herbal intimate-care gel in single-use applicators — discreet delivery across Pakistan, COD & Easypaisa, CE & ISO 9001.",
+          "RoseCare is a herbal intimate-care gel in sealed applicators — discreet delivery across Pakistan, COD & Easypaisa,",
       },
       { property: "og:title", content: "About RoseCare — Herbal Intimate Care" },
       {
         property: "og:description",
         content:
-          "Quiet, herbal intimate care in single-use applicators, delivered discreetly across Pakistan.",
+          "Quiet, herbal intimate care in sealed applicators, delivered discreetly across Pakistan.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/about` },
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "twitter:description",
         content:
-          "Quiet, herbal intimate care in single-use applicators, delivered discreetly across Pakistan.",
+          "Quiet, herbal intimate care in sealed applicators, delivered discreetly across Pakistan.",
       },
       { name: "twitter:image", content: `${SITE_URL}/images/og-image.jpg` },
     ],
@@ -47,7 +47,7 @@ const PILLARS = [
   {
     icon: Leaf,
     title: "Herbal, by design",
-    text: "A natural herbal formulation in single-use applicators — one applicator every 2–3 days, or as directed on the leaflet.",
+    text: "A natural herbal formulation in sealed applicators — one applicator every 2–3 days, or as directed on the leaflet.",
   },
   {
     icon: Droplets,
@@ -56,8 +56,8 @@ const PILLARS = [
   },
   {
     icon: ShieldCheck,
-    title: "Made to a standard",
-    text: "Manufactured under CE and ISO 9001 quality standards, with a leaflet in every pack. Read it before use.",
+    title: "Sealed & hygienic",
+    text: "Har applicator sealed pouch mein aata hai, leaflet ke sath. Use se pehle leaflet parh lein.",
   },
   {
     icon: Lock,
@@ -103,7 +103,7 @@ function AboutPage() {
           <Reveal className="mx-auto mt-12 max-w-3xl text-center">
             <p className="text-base leading-relaxed text-muted-foreground">
               Every order is Cash on Delivery or Easypaisa, and usually arrives in 2–4 working days.
-              Single, Double and Trio packs cover every routine — the Trio ships free.
+              Single Rs 1,650 delivery samait, Double Rs 2,450 aur Trio Rs 3,350 free delivery ke sath — COD par koi advance nahi.
             </p>
             <Link
               to="/product"
