@@ -2,13 +2,13 @@
 // orders at the owner's explicit instruction ("database mai abhi tak
 // saray orders mockup hain unko clear kr dena"). Token-guarded
 // (SHA-256 hash only in code), removed immediately after use.
-// POST deletes ONLY the four known mockup/test order numbers, and only
+// POST deletes ONLY the six verified mockup/test order numbers, and only
 // after re-checking each row still matches mockup markers server-side.
 import { createFileRoute } from "@tanstack/react-router";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 const TOKEN_HASH = "5f41d92d9956a1d46a19da5fc6b505a101ed3c489638655d4056393c687811a1";
-const MOCKUPS = ["SK-AAF962", "SK-01158E", "SK-95E947", "SK-72B998"];
+const MOCKUPS = ["SK-AAF962", "SK-BE64AE", "SK-01158E", "SK-95E947", "SK-72B998", "SK-60ACEB"];
 
 function authorized(request: Request): boolean {
   const token = request.headers.get("x-clean-token") ?? "";
