@@ -20,7 +20,6 @@ import { Route as OrderSuccessRouteImport } from './routes/order-success'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as ApiPriceReduce20261229RouteImport } from './routes/api.price-reduce-20261229'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminPacksRouteImport } from './routes/_authenticated/admin.packs'
@@ -80,11 +79,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPriceReduce20261229Route = ApiPriceReduce20261229RouteImport.update({
-  id: '/api/price-reduce-20261229',
-  path: '/api/price-reduce-20261229',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -119,7 +113,6 @@ export interface FileRoutesByFullPath {
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/api/price-reduce-20261229': typeof ApiPriceReduce20261229Route
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -135,7 +128,6 @@ export interface FileRoutesByTo {
   '/order-success': typeof OrderSuccessRoute
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
-  '/api/price-reduce-20261229': typeof ApiPriceReduce20261229Route
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -154,7 +146,6 @@ export interface FileRoutesById {
   '/product': typeof ProductRoute
   '/track': typeof TrackRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/api/price-reduce-20261229': typeof ApiPriceReduce20261229Route
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/packs': typeof AuthenticatedAdminPacksRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -173,7 +164,6 @@ export interface FileRouteTypes {
     | '/product'
     | '/track'
     | '/admin'
-    | '/api/price-reduce-20261229'
     | '/admin/analytics'
     | '/admin/packs'
     | '/admin/settings'
@@ -189,7 +179,6 @@ export interface FileRouteTypes {
     | '/order-success'
     | '/product'
     | '/track'
-    | '/api/price-reduce-20261229'
     | '/admin/analytics'
     | '/admin/packs'
     | '/admin/settings'
@@ -207,7 +196,6 @@ export interface FileRouteTypes {
     | '/product'
     | '/track'
     | '/_authenticated/admin'
-    | '/api/price-reduce-20261229'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/packs'
     | '/_authenticated/admin/settings'
@@ -225,7 +213,6 @@ export interface RootRouteChildren {
   OrderSuccessRoute: typeof OrderSuccessRoute
   ProductRoute: typeof ProductRoute
   TrackRoute: typeof TrackRoute
-  ApiPriceReduce20261229Route: typeof ApiPriceReduce20261229Route
 }
 
 declare module '@tanstack/react-router' {
@@ -307,13 +294,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/price-reduce-20261229': {
-      id: '/api/price-reduce-20261229'
-      path: '/api/price-reduce-20261229'
-      fullPath: '/api/price-reduce-20261229'
-      preLoaderRoute: typeof ApiPriceReduce20261229RouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -384,7 +364,6 @@ const rootRouteChildren: RootRouteChildren = {
   OrderSuccessRoute: OrderSuccessRoute,
   ProductRoute: ProductRoute,
   TrackRoute: TrackRoute,
-  ApiPriceReduce20261229Route: ApiPriceReduce20261229Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
