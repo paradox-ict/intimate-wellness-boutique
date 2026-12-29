@@ -60,7 +60,7 @@ export function Bundles() {
             const total = b.price + deliveryFee;
             const packLine =
               b.pieces === 1
-                ? "Pehli baar try karne ke liye"
+                ? "1 use · ek dafa hi kaafi hai"
                 : b.pieces === 2
                   ? "2 uses · about 4–6 days"
                   : "3 uses · about 6–9 days · best value";
