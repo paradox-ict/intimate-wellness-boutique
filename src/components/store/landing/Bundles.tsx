@@ -60,10 +60,10 @@ export function Bundles() {
             const total = b.price + deliveryFee;
             const packLine =
               b.pieces === 1
-                ? "1 use · one is enough"
+                ? "One use is enough"
                 : b.pieces === 2
-                  ? "2 uses · about 4–6 days"
-                  : "3 uses · about 6–9 days · best value";
+                  ? "Two uses, better value"
+                  : "Three uses, best value";
             const save = b.compare_at_price ? b.compare_at_price - b.price : 0;
             return (
               <Reveal key={b.id} delay={i * 100}>

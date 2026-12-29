@@ -299,10 +299,10 @@ function ProductPage() {
                           <span className="mt-0.5 block text-sm text-muted-foreground">
                             {b.pieces} sealed applicator{b.pieces > 1 ? "s" : ""} ·{" "}
                             {b.pieces === 1
-                              ? "1 use — one is enough"
+                              ? "One use is enough"
                               : b.pieces === 2
-                                ? "2 uses · about 4–6 days"
-                                : "3 uses · about 6–9 days"}
+                                ? "Two uses, better value"
+                                : "Three uses, best value"}
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {b.free_delivery
